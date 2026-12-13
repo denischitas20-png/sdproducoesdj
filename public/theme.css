@@ -51,3 +51,6 @@ input:focus,textarea:focus,select:focus{border-color:#ff7a1a!important;outline:n
 .scroll-fx.fx-up{transform:translate3d(0,-40px,0);}
 .scroll-fx.is-in{opacity:1;transform:none;}
 @media (prefers-reduced-motion:reduce){.scroll-fx{opacity:1;transform:none;}.hero::before{animation:none;}}
+/* Caixa "DJ RADIO" e colunas removidas a pedido */
+.hero .visual{display:none!important;}
+.hero .hero-content{grid-column:1/-1!important;}
