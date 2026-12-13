@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0908">
+  <title>DJ Dario &amp; DJ Slash | Rádio ao vivo</title>
+  <meta name="description" content="Ouve a rádio ao vivo de DJ Dario & DJ Slash, participa no chat e pede música para o teu evento.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body class="home-page">
+  <div class="noise" aria-hidden="true"></div>
+  <div class="pointer-spotlight" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <div class="page-top-anchor" id="top" aria-hidden="true"></div>
+  <header class="header">
+    <a class="brand" href="#top" aria-label="DJ Dario e DJ Slash - início">DARIO<span> × SLASH</span></a>
+    <button class="site-menu-toggle" type="button" aria-label="Abrir navegação" aria-expanded="false" aria-controls="mainNav">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+    </button>
+    <nav class="nav site-nav home-nav" id="mainNav" aria-label="Navegação principal">
+      <div class="site-nav-links home-nav-buttons" role="group" aria-label="Secções do site">
+        <a class="home-nav-button is-active" href="#home">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+          <span>Início</span>
+        </a>
+        <a class="home-nav-button" href="#about">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>
+          <span>Sobre</span>
+        </a>
+        <a class="home-nav-button" href="#shows">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-5m7 5V5m7 14V9"/><path d="M3 19h4m3 0h4m3 0h4"/></svg>
+          <span>Estilos</span>
+        </a>
+        <a class="home-nav-button" href="#music">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <span>Música</span>
+        </a>
+        <a class="home-nav-button" href="#contact">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a15 15 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2C10 20 4 14 3 6a2 2 0 0 1 2-2Z"/></svg>
+          <span>Contato</span>
+        </a>
+        <a class="home-nav-button home-live-link" href="live.html">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg>
+          <span>Live</span>
+        </a>
+        <a class="home-nav-button home-admin-link" href="admin.html">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 4.5-2.8 7.8-7 10-4.2-2.2-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>Admin</span>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="hero-content">
+        <p class="eyebrow">RÁDIO FUNK · AO VIVO</p>
+        <h1 id="hero-title">DJ DARIO<br><span>&amp; DJ SLASH</span></h1>
+        <p class="hero-text">Entra na rádio sem criar conta. Quando um DJ estiver no ar, ouves a mesa e o microfone. Não pedimos acesso ao teu microfone nem à tua câmara.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="live.html"><span class="play-icon" aria-hidden="true">▶</span> Ouvir a rádio <span>↗</span></a>
+          <a class="button button-ghost" href="#contact">Criar um evento <span>↗</span></a>
+        </div>
+      </div>
+
+      <div class="visual" role="img" aria-label="Ilustração de colunas de som e consola de rádio">
+        <div class="speaker-rack" aria-hidden="true">
+          <div class="speaker-tower speaker-tower-left">
+            <span class="speaker-driver speaker-driver-large"></span>
+            <span class="speaker-driver speaker-driver-small"></span>
+            <span class="speaker-light"></span>
+          </div>
+          <div class="radio-console">
+            <span class="console-label">DJ RADIO</span>
+            <div class="console-meter" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <div class="console-controls" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <span class="console-status"><i></i> NO AR</span>
+          </div>
+          <div class="speaker-tower speaker-tower-right">
+            <span class="speaker-driver speaker-driver-large"></span>
+            <span class="speaker-driver speaker-driver-small"></span>
+            <span class="speaker-light"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="scroll-mark" aria-hidden="true">01 <span></span></div>
+    </section>
+
+    <section class="ticker" aria-label="Estilos musicais">
+      <div class="ticker-track">
+        <span>AVAKIN LIFE</span><b>✦</b><span>DJ SETS</span><b>✦</b><span>LIVES</span><b>✦</b><span>FESTAS</span><b>✦</b><span>EVENTOS</span><b>✦</b><span>DJ DARIO × DJ SLASH</span><b>✦</b>
+        <span>AVAKIN LIFE</span><b>✦</b><span>DJ SETS</span><b>✦</b><span>LIVES</span><b>✦</b><span>FESTAS</span><b>✦</b><span>EVENTOS</span><b>✦</b><span>DJ DARIO × DJ SLASH</span><b>✦</b>
+      </div>
+    </section>
+
+    <section class="about section" id="about">
+      <div>
+        <p class="section-number">01 / QUEM SOMOS</p>
+        <h2>DOIS DJs.<br><span>UMA PISTA.</span></h2>
+      </div>
+      <div class="about-copy">
+        <p>Somos DJ Dario &amp; DJ Slash, DJs no Avakin Life. Fazemos lives e sets e animamos festas e eventos. Conta-nos a tua ideia e combinamos a música e o horário.</p>
+        <a href="#contact" class="text-link">Pedir um evento <span>→</span></a>
+      </div>
+    </section>
+
+    <section class="shows section" id="shows">
+      <div class="section-heading">
+        <div>
+          <p class="section-number">02 / O QUE FAZEMOS</p>
+          <h2>LIVES, SETS<br><span>E EVENTOS.</span></h2>
+        </div>
+        <a href="#contact" class="text-link">Marca a tua festa <span>→</span></a>
+      </div>
+      <div class="show-list">
+        <article class="show">
+          <div class="show-index"><strong>01</strong><span>LIVE</span></div>
+          <div><h3>Lives e rádio online</h3><p>Entra na Live e ouve os nossos sets quando a transmissão estiver ativa.</p></div>
+          <span class="show-status">Avakin Life</span>
+          <a href="live.html" aria-label="Abrir a Live">↗</a>
+        </article>
+        <article class="show">
+          <div class="show-index"><strong>02</strong><span>CHAT</span></div>
+          <div><h3>Fala com os DJs</h3>          <p>Durante a emissão, os DJs podem falar ao microfone e tu participas pelo chat. Para ouvir, não precisas de conta.</p></div>
+          <span class="show-status">Na Live</span>
+          <a href="live.html#chat" aria-label="Abrir o chat da Live">↗</a>
+        </article>
+        <article class="show">
+          <div class="show-index"><strong>03</strong><span>FESTA</span></div>
+          <div><h3>Pede a tua festa</h3><p>Envia os detalhes do evento e combinamos a música e o horário contigo.</p></div>
+          <span class="show-status">Por pedido</span>
+          <a href="#contact" aria-label="Pedir música para um evento">↗</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="music section" id="music">
+      <div class="section-heading">
+        <div>
+          <p class="section-number">03 / RÁDIO DJ</p>
+          <h2>SOM NO AR.<br><span>CONVERSA REAL.</span></h2>
+        </div>
+      </div>
+      <div class="music-card">
+        <div class="music-art" aria-hidden="true">
+          <div class="music-orbit"></div>
+          <span class="music-art-label">DJ<br>RADIO</span>
+        </div>
+        <div class="music-copy">
+          <p class="track-meta">DJ DARIO &amp; DJ SLASH · EMISSÃO AO VIVO</p>
+          <h3>Entra. Ouve. Participa.</h3>
+          <p>Ouve gratuitamente sem iniciar sessão. Os DJs podem transmitir a mesa e falar ao microfone; a música baixa automaticamente durante a conversa.</p>
+          <a class="text-link" href="live.html">Abrir a rádio <span>→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact section" id="contact">
+      <p class="section-number">04 / CONTATO</p>
+      <h2>VAMOS CRIAR<br><span>O TEU EVENTO?</span></h2>
+      <p class="contact-copy">Conta-nos o que estás a preparar. Deixa um e-mail e, se preferires, o teu telemóvel para combinarmos.</p>
+      <form class="contact-form" id="contactForm" novalidate>
+        <div class="contact-honeypot" aria-hidden="true">
+          <label for="contactWebsite">Deixa este campo vazio</label>
+          <input id="contactWebsite" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <label for="contactName">O teu nome</label>
+        <input id="contactName" name="name" type="text" autocomplete="name" maxlength="100" required placeholder="Como podemos chamar-te?">
+        <label for="contactEmail">O teu e-mail</label>
+        <input id="contactEmail" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="nome@exemplo.com">
+        <label for="contactPhone">Telemóvel (opcional)</label>
+        <input id="contactPhone" name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="+351 900 000 000">
+        <label for="contactMessage">Detalhes do evento</label>
+        <textarea id="contactMessage" name="message" rows="4" maxlength="2000" required placeholder="Data, tipo de festa e música que procuras..."></textarea>
+        <button class="button button-primary" type="submit">
+          <svg class="contact-mail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a15 15 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2C10 20 4 14 3 6a2 2 0 0 1 2-2Z"/></svg>
+          <span>Pedir um evento</span>
+          <span aria-hidden="true">↗</span>
+        </button>
+        <p class="contact-form-note" id="contactFormNote" role="status" aria-live="polite">A tua mensagem será enviada diretamente para a equipa.</p>
+        <a class="contact-email-fallback" id="contactEmailFallback" href="mailto:starafonsorp@gmail.com" hidden>Enviar pelo teu programa de e-mail</a>
+      </form>
+    </section>
+  </main>
+
+  <footer class="home-footer">
+    <a class="brand" href="#top">DARIO<span> × SLASH</span></a>
+    <div class="footer-meta">
+      <p class="footer-credit">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5m-3-12-2 14"/></svg>
+        <span>Site desenvolvido por <strong>DJ Dario</strong> <span aria-hidden="true">×</span> <strong>DJ Slash</strong></span>
+      </p>
+      <p class="footer-copyright">DJs no Avakin Life · Lives e eventos · © 2026 · Todos os direitos reservados</p>
+    </div>
+    <div class="social">
+      <a href="https://www.instagram.com/avk_dario/" target="_blank" rel="noopener noreferrer" aria-label="Instagram de DJ Dario">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="social-dot" cx="18" cy="6" r="1"/></svg>
+        <span><strong>DJ Dario</strong><small>@avk_dario</small></span>
+      </a>
+      <a href="https://www.instagram.com/slash_avk/" target="_blank" rel="noopener noreferrer" aria-label="Instagram de DJ Slash">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="social-dot" cx="18" cy="6" r="1"/></svg>
+        <span><strong>DJ Slash</strong><small>@slash_avk</small></span>
+      </a>
+    </div>
+  </footer>
+
+  <script src="pointer-effects.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="site-navigation.js"></script>
+  <script src="notifications.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

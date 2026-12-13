@@ -1,0 +1,33 @@
+/* Novo visual: preto profundo + laranja (estilo mesa Pioneer). Carregado por último. */
+:root{--black:#0a0908;--panel:#151311;--white:#f4efe9;--lime:#ff7a1a;--gold:#ffa24a;--green:#7a4a2a;--muted:#a59c92;}
+html,body{background:#0a0908!important;}
+body{background:
+ radial-gradient(1200px 600px at 85% -10%,rgba(255,122,26,.10),transparent 60%),
+ radial-gradient(900px 500px at -10% 40%,rgba(255,80,20,.06),transparent 60%),#0a0908!important;}
+.header{background:rgba(10,9,8,.72)!important;backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.06)!important;}
+.brand span{color:#ff7a1a!important;}
+.hero{position:relative;overflow:hidden;background:#0a0908!important;}
+.hero::before{content:"";position:absolute;inset:0;z-index:0;background:url("img/dj-mesa.jpg") center right/cover no-repeat;opacity:.55;}
+.hero::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#0a0908 15%,rgba(10,9,8,.75) 45%,rgba(10,9,8,.15) 80%),linear-gradient(0deg,#0a0908 0%,transparent 35%);}
+.hero>*{position:relative;z-index:2;}
+.hero .visual{display:none;}
+.hero h1 span,h2 span{color:#ff7a1a!important;-webkit-text-fill-color:#ff7a1a;}
+.eyebrow,.section-number,.track-meta{color:#ff9a4a!important;letter-spacing:.18em;}
+.button-primary{background:linear-gradient(110deg,#ff6a00,#ff9a3c)!important;color:#140a02!important;border:0!important;box-shadow:0 10px 30px -10px rgba(255,110,20,.6);}
+.button-primary:hover{filter:brightness(1.08);transform:translateY(-1px);}
+.button-ghost{border-color:rgba(255,255,255,.18)!important;}
+.button-ghost:hover{border-color:#ff7a1a!important;color:#ffb070!important;}
+.ticker{background:#ff7a1a!important;color:#140a02!important;}
+.about,.shows,.music,.contact,.section{background:transparent!important;}
+.show{border-color:rgba(255,255,255,.08)!important;}
+.show:hover{background:rgba(255,122,26,.05)!important;}
+.music-card,.live-card,.contact-form{background:linear-gradient(160deg,#171412,#0f0d0c)!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:18px;}
+input,textarea,select{background:#12100f!important;border-color:rgba(255,255,255,.1)!important;color:#f4efe9!important;}
+input:focus,textarea:focus,select:focus{border-color:#ff7a1a!important;outline:none;box-shadow:0 0 0 3px rgba(255,122,26,.18)!important;}
+.home-nav-button.is-active,.home-nav-button:hover{color:#ff9a4a!important;}
+.home-footer{background:#070605!important;border-top:1px solid rgba(255,255,255,.06)!important;}
+.scroll-progress{background:linear-gradient(90deg,#ff6a00,#ffb070)!important;}
+*{scrollbar-color:#5a3a22 #0a0908;}
+::-webkit-scrollbar-track{background:#0a0908;}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ff7a1a,#8a3f10)!important;border-color:#0a0908!important;}
+.hero .hero-content{grid-column:1/-1!important;grid-row:1!important;justify-self:start;max-width:640px;align-self:center;}
