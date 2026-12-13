@@ -38,3 +38,16 @@ input:focus,textarea:focus,select:focus{border-color:#ff7a1a!important;outline:n
 .home-page .show-index span{display:block!important;color:#ff9a4a;letter-spacing:.14em;}
 .home-page .show>div:not(.show-index){min-width:0;}
 @media (max-width:900px){.home-page .show{grid-template-columns:72px minmax(0,1fr) 40px!important;gap:14px!important;padding:16px!important;}.home-page .show-status{display:none!important;}.home-page .show-index strong{font-size:36px!important;}}
+/* Repor efeitos: fundo a mexer, mesa/colunas animadas, entradas ao fazer scroll */
+.hero .hero-glow{position:absolute!important;z-index:1!important;}
+.hero .scroll-mark{position:absolute!important;}
+.hero .visual{display:block!important;}
+.hero .hero-content{grid-column:1!important;}
+.hero::before{opacity:.38;animation:heroBgDrift 18s ease-in-out infinite alternate;transform-origin:70% 50%;}
+@keyframes heroBgDrift{from{transform:scale(1.04) translate3d(0,0,0);}to{transform:scale(1.14) translate3d(-2%,1.5%,0);}}
+.hero .hero-glow{background:radial-gradient(circle,rgba(255,122,26,.22),transparent 65%)!important;animation:homeGlowDrift 9s ease-in-out infinite alternate,glowBeat 1.1s ease-in-out infinite alternate!important;}
+@keyframes glowBeat{to{opacity:.55;}}
+.scroll-fx{opacity:0;transform:translate3d(0,40px,0);transition:opacity .6s ease,transform .7s cubic-bezier(.16,1,.3,1);}
+.scroll-fx.fx-up{transform:translate3d(0,-40px,0);}
+.scroll-fx.is-in{opacity:1;transform:none;}
+@media (prefers-reduced-motion:reduce){.scroll-fx{opacity:1;transform:none;}.hero::before{animation:none;}}
