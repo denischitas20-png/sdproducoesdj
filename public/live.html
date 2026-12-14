@@ -375,6 +375,9 @@
                 <input class="deck-seek" id="deckASeek" type="range" min="0" max="1000" value="0" aria-label="Progresso da faixa no Deck A">
               </div>
             </div>
+            <details class="deck-advanced">
+              <summary>Controlos de mistura <small>EQ · CUE · LOOP · FX</small></summary>
+              <div class="deck-advanced-content">
             <div class="deck-equalizer" role="group" aria-label="Equalizador do Deck A">
               <label class="eq-knob">
                 <span>HIGH</span>
@@ -442,6 +445,8 @@
               <button type="button" data-filter-deck="A" data-filter-mode="highpass" aria-pressed="false">Cortar graves</button>
               <button type="button" data-filter-deck="A" data-filter-mode="bandpass" aria-pressed="false">Realçar médios</button>
             </div>
+              </div>
+            </details>
           </article>
           <section class="mixer-center" aria-label="Controlos do mixer central">
             <p class="mixer-center-title">MIXER</p>
@@ -536,6 +541,9 @@
                 <input class="deck-seek" id="deckBSeek" type="range" min="0" max="1000" value="0" aria-label="Progresso da faixa no Deck B">
               </div>
             </div>
+            <details class="deck-advanced">
+              <summary>Controlos de mistura <small>EQ · CUE · LOOP · FX</small></summary>
+              <div class="deck-advanced-content">
             <div class="deck-equalizer" role="group" aria-label="Equalizador do Deck B">
               <label class="eq-knob">
                 <span>HIGH</span>
@@ -603,6 +611,8 @@
               <button type="button" data-filter-deck="B" data-filter-mode="highpass" aria-pressed="false">Cortar graves</button>
               <button type="button" data-filter-deck="B" data-filter-mode="bandpass" aria-pressed="false">Realçar médios</button>
             </div>
+              </div>
+            </details>
           </article>
         </div>
         <div class="autodj-controls">
@@ -694,9 +704,7 @@
               <thead>
                 <tr>
                   <th scope="col">N.º</th>
-                  <th scope="col">Faixa</th>
-                  <th scope="col">BPM</th>
-                  <th scope="col">Tempo</th>
+                  <th scope="col">Música e detalhes</th>
                   <th scope="col">Ações</th>
                 </tr>
               </thead>

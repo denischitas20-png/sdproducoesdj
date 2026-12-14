@@ -2993,24 +2993,22 @@ function createTrackItem(track, { canAdd = false, inPlaylist = false } = {}) {
   const actions = document.createElement("div");
   actions.className = "track-item-actions";
   if (canAdd) {
-    actions.append(
-      makeActionButton("Editar", () => beginTrackEdit(track), `Editar dados de ${track.title}`)
-    );
     const alreadyAdded = playlistEntries.some((entry) => (
       entry.added_by === currentUser?.id && entry.tracks.id === track.id
     ));
     const addButton = makeActionButton(
-      alreadyAdded ? "Na minha playlist" : "+ Playlist",
+      alreadyAdded ? "Na playlist" : "+ Playlist",
       () => addToPlaylist(track),
       alreadyAdded ? `${track.title} já está na sua playlist` : `Adicionar ${track.title} à sua playlist`
     );
+    addButton.classList.add("track-add-button");
     addButton.disabled = alreadyAdded;
-    actions.append(addButton);
     actions.append(
-      makeActionButton("Offline", () => cacheTrack(track), "Descarregar para uso offline")
-    );
-    actions.append(
-      makeActionButton("Arquivar", () => archiveTrack(track), "Arquivar da biblioteca partilhada")
+      addButton,
+      makeActionButton("Baixar", () => downloadTrackToDevice(track), `Baixar ${track.title} para este dispositivo`),
+      makeActionButton("Offline", () => cacheTrack(track), `Guardar ${track.title} para o Auto DJ offline`),
+      makeActionButton("Editar", () => beginTrackEdit(track), `Editar dados de ${track.title}`),
+      makeActionButton("Arquivar", () => archiveTrack(track), `Arquivar ${track.title} da biblioteca`)
     );
   }
   if (inPlaylist) {
@@ -3092,7 +3090,7 @@ function renderPlaylist() {
     const row = document.createElement("tr");
     const cell = document.createElement("td");
     cell.className = "playlist-empty";
-    cell.colSpan = 5;
+    cell.colSpan = 3;
     cell.textContent = selectedPlaylistView === "mine"
       ? "Sua playlist está vazia. Adicione uma faixa da biblioteca para começar."
       : `A playlist do ${getOtherDjName()} ainda não tem faixas.`;
@@ -3119,9 +3117,16 @@ function renderPlaylist() {
     const owner = document.createElement("span");
     owner.className = "playlist-track-owner";
     owner.textContent = entry.added_by
-      ? entry.added_by === currentUser?.id ? "Adicionada por você" : "Playlist do outro DJ"
+      ? entry.added_by === currentUser?.id ? "Adicionada por você" : `Playlist de ${getOtherDjName()}`
       : "Faixa da lista antiga";
     titleCell.append(owner);
+    const metadata = document.createElement("span");
+    metadata.className = "playlist-track-meta";
+    metadata.textContent = [
+      track.bpm ? `${track.bpm} BPM` : "",
+      formatAudioTime(track.duration_seconds)
+    ].filter(Boolean).join(" · ");
+    if (metadata.textContent) titleCell.append(metadata);
     const playingDeck = ["A", "B"].find((deckName) => (
       !audioDecks[deckName].audio.paused
       && !audioDecks[deckName].audio.ended
@@ -3136,23 +3141,14 @@ function renderPlaylist() {
     }
     row.append(titleCell);
 
-    const bpmCell = document.createElement("td");
-    bpmCell.className = "playlist-metadata";
-    bpmCell.textContent = track.bpm ? String(track.bpm) : "—";
-    row.append(bpmCell);
-
-    const durationCell = document.createElement("td");
-    durationCell.className = "playlist-metadata";
-    durationCell.textContent = formatAudioTime(track.duration_seconds);
-    row.append(durationCell);
-
     const actionsCell = document.createElement("td");
     actionsCell.className = "playlist-actions-cell";
     const actions = document.createElement("div");
     actions.className = "playlist-actions";
     actions.append(
       makeActionButton("Deck A", () => setDeckTrack("A", track), `Carregar ${track.title} no Deck A`),
-      makeActionButton("Deck B", () => setDeckTrack("B", track), `Carregar ${track.title} no Deck B`)
+      makeActionButton("Deck B", () => setDeckTrack("B", track), `Carregar ${track.title} no Deck B`),
+      makeActionButton("Baixar", () => downloadTrackToDevice(track), `Baixar ${track.title} para este dispositivo`)
     );
     if (client && currentUser && isAdmin && navigator.onLine && entry.added_by === currentUser.id) {
       const moveUpButton = makeActionButton("Subir", () => movePlaylistEntry(track.id, -1), `Subir ${track.title} na playlist`);
@@ -3983,6 +3979,38 @@ async function cacheTrack(track) {
   }
 }
 
+function getTrackDownloadName(track) {
+  const title = track.title
+    .replace(/[\u0000-\u001f<>:"/\\|?*]/g, "-")
+    .trim()
+    .replace(/[. ]+$/g, "") || "musica";
+  const storedName = track.object_path.split("/").pop() || "";
+  const extension = storedName.match(/\.([a-z0-9]{2,8})$/i)?.[1] || "mp3";
+  return `${title}.${extension}`;
+}
+
+async function downloadTrackToDevice(track) {
+  if (!requireRemoteAdmin()) return;
+  const fileName = getTrackDownloadName(track);
+  try {
+    const { data, error } = await client.storage
+      .from("tracks")
+      .createSignedUrl(track.object_path, 3600, { download: fileName });
+    if (error) throw error;
+    const downloadLink = document.createElement("a");
+    downloadLink.href = data.signedUrl;
+    downloadLink.download = fileName;
+    downloadLink.rel = "noopener noreferrer";
+    downloadLink.hidden = true;
+    document.body.append(downloadLink);
+    downloadLink.click();
+    downloadLink.remove();
+    setAdminMessage(`Download de “${track.title}” iniciado.`, "success");
+  } catch (error) {
+    reportError(error, adminNotice, "Não foi possível descarregar a música");
+  }
+}
+
 function getDeckMetaStorageKey(deck) {
   const identity = deck.track && deck.track.id || deck.track && `local:${deck.track.title}`;
   return identity ? `dj-live-performance:${identity}` : "";
@@ -4808,6 +4836,11 @@ function bindJogWheel(deckName) {
 }
 
 function buildGraphicEqualizerPanel() {
+  const disclosure = document.createElement("details");
+  disclosure.className = "graphic-eq-disclosure";
+  disclosure.open = !window.matchMedia("(max-width: 760px)").matches;
+  const summary = document.createElement("summary");
+  summary.textContent = "Ajuste fino do som";
   const panel = document.createElement("section");
   panel.className = "graphic-eq-bay";
   panel.setAttribute("aria-label", "Equalizadores gráficos dos decks");
@@ -4945,7 +4978,8 @@ function buildGraphicEqualizerPanel() {
   });
 
   const studio = $(".mixer-studio");
-  studio.after(panel);
+  disclosure.append(summary, panel);
+  studio.after(disclosure);
   ["A", "B"].forEach((deckName) => {
     GRAPHIC_EQ_BANDS.forEach((_, index) => updateGraphicEq(deckName, index));
   });
@@ -5056,6 +5090,10 @@ function createHardwareButton(label, id) {
 }
 
 function buildPhysicalConsole() {
+  const mobileViewport = window.matchMedia("(max-width: 760px)").matches;
+  document.querySelectorAll(".deck-advanced").forEach((details) => {
+    details.open = !mobileViewport;
+  });
   const studio = $(".mixer-studio");
   const mixer = $(".mixer-center");
   studio.setAttribute("aria-label", "Controladora DJ de dois decks");
@@ -5308,7 +5346,9 @@ function buildPhysicalConsole() {
     button.append(text);
     effectButtons.append(button);
   });
-  $("#nextTrackButton").after(createHardwareButton("REINICIAR PLAYLIST", "restartPlaylistButton"));
+  const restartPlaylistButton = createHardwareButton("Recomeçar lista", "restartPlaylistButton");
+  restartPlaylistButton.setAttribute("aria-label", "Reiniciar o Auto DJ desde a primeira faixa");
+  $("#nextTrackButton").after(restartPlaylistButton);
   buildGraphicEqualizerPanel();
 }
 

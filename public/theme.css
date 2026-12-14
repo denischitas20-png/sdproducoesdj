@@ -593,3 +593,96 @@ body.home-page {
   .live-page .upload-panel summary { flex-wrap: wrap; }
   .live-page .playlist-table { min-width: 500px; }
 }
+
+/* Página inicial: ações claras e uma paleta carvão com cobre discreto. */
+.home-page {
+  --lime: #c98e69;
+  --gold: #d8b798;
+}
+.home-page .brand span,
+.home-page .section-number,
+.home-page .eyebrow,
+.home-page .track-meta,
+.home-page .show-index span,
+.home-page .show-status {
+  color: #c98e69 !important;
+}
+.home-page .hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.home-page .hero-actions .button {
+  min-height: 48px;
+  gap: 10px;
+  border-radius: 999px;
+  padding-inline: 20px;
+  font-weight: 750;
+}
+.home-page .home-action-icon,
+.home-page .home-link-icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+.home-page .home-action-icon-play { fill: currentColor; stroke: none; }
+.home-page .hero-actions .button-primary {
+  background: linear-gradient(120deg, #a97050, #c18b68) !important;
+  box-shadow: 0 10px 28px rgba(151,99,69,.19) !important;
+  color: #151311 !important;
+}
+.home-page .hero-actions .button-ghost {
+  border-color: rgba(255,255,255,.16) !important;
+  background: rgba(255,255,255,.035);
+}
+.home-page .show > a {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 50%;
+}
+.home-page .show > a svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+.home-page .music-copy .text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  color: #d6b69e;
+  font-weight: 750;
+}
+.home-page .music-copy .text-link:hover { color: #f0d7c3; }
+.home-page .music-card,
+.home-page .contact-form,
+.home-page .show {
+  border-radius: 16px;
+}
+.home-page .contact-form { gap: 12px; }
+.home-page .contact-form button {
+  min-height: 48px;
+  border-radius: 10px;
+}
+@media (max-width: 600px) {
+  .home-page .hero-actions {
+    display: grid;
+    width: min(100%, 340px);
+    gap: 10px;
+  }
+  .home-page .hero-actions .button { justify-content: center; }
+  .home-page .show > a { width: 38px; height: 38px; }
+  .home-page .contact-form { padding: 18px; }
+}
