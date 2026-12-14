@@ -116,16 +116,15 @@ body.home-page {
   background: linear-gradient(110deg, rgba(13,14,17,.88), rgba(13,14,17,.40)) !important;
 }
 .home-page .hero::before {
-  background:
-    radial-gradient(ellipse at 75% 35%, rgba(201,142,105,.2), transparent 34%),
-    radial-gradient(ellipse at 25% 80%, rgba(88,63,51,.24), transparent 48%),
-    linear-gradient(115deg, #121316, #191719 55%, #101114) !important;
-  opacity: .31 !important;
-  filter: none;
+  background: url("img/dj-mesa.jpg") center right / cover no-repeat !important;
+  opacity: .62 !important;
+  filter: none !important;
+  transform: none !important;
+  animation: none !important;
 }
 .home-page .hero::after {
   background:
-    linear-gradient(90deg, rgba(13,14,17,.84) 0%, rgba(13,14,17,.56) 52%, rgba(13,14,17,.22) 100%),
+    linear-gradient(90deg, rgba(13,14,17,.94) 0%, rgba(13,14,17,.72) 42%, rgba(13,14,17,.2) 100%),
     linear-gradient(0deg, #101114 0%, transparent 32%) !important;
 }
 .home-page .hero .hero-content {
