@@ -356,7 +356,12 @@ function refreshCustomSelect(select) {
   const selectedOption = select.selectedOptions[0];
   label.textContent = selectedOption ? selectedOption.textContent : "Escolher";
   trigger.disabled = select.disabled;
-  component.querySelectorAll('[role="option"]').forEach((optionButton) => {
+  component.querySelectorAll('[role="option"]').forEach((optionButton, index) => {
+    const sourceOption = select.options[index];
+    if (!sourceOption) return;
+    optionButton.dataset.value = sourceOption.value;
+    optionButton.textContent = sourceOption.textContent;
+    optionButton.disabled = sourceOption.disabled;
     const selected = optionButton.dataset.value === select.value;
     optionButton.setAttribute("aria-selected", String(selected));
     optionButton.classList.toggle("is-selected", selected);
@@ -720,8 +725,12 @@ function renderLiveState(live, djName = liveDjName) {
   $("#liveLabel").textContent = live ? "TRANSMISSÃO ATIVE" : "FORA DO AR";
   $("#liveDjCredit").textContent = live ? `${liveDjName} no comando` : "DJ Dario × DJ Slash";
   $("#stageKicker").textContent = live ? `${liveDjName.toUpperCase()} · NO AR` : "RÁDIO PRONTA";
+  const activeTrack = currentTrackState();
+  const hasTrack = activeTrack.title && activeTrack.title !== "Nenhuma faixa";
   $("#stageMessage").textContent = live
-    ? "A transmissão WebRTC está ativa. Conectando o áudio da mesa…"
+    ? hostingLive && !hasTrack
+      ? "Transmissão ativa sem música. Ative o microfone ou carregue uma faixa para enviar áudio."
+      : "A transmissão WebRTC está ativa. Conectando o áudio da mesa…"
     : "Os DJs não estão a emitir neste momento. Consulta a programação e o histórico.";
   $("#streamPlatform").textContent = live ? "TRANSMISSÃO WEBRTC · DJ LIGADO" : "SEM TRANSMISSÃO · RÁDIO EM PAUSA";
   setMessage(roomNotice, live
@@ -739,7 +748,7 @@ function renderLiveState(live, djName = liveDjName) {
   }
   const ownTransmission = isSameAccountLiveHost();
   $("#liveListenerControls").hidden = !live || hostingLive || ownTransmission;
-  if (live && ownTransmission) {
+  if (live && ownTransmission && hasTrack) {
     $("#stageMessage").textContent = "A sua mesa já está a tocar localmente; a audição da transmissão fica desligada para evitar duplicação.";
   }
   $("#recordMixButton").disabled = !hostingLive;
@@ -1843,11 +1852,6 @@ async function startDjLive() {
   await audioContext.resume().catch((error) => {
     throw getAudioPlaybackError(error);
   });
-  const hasPlayingDeck = Object.values(audioDecks).some(({ audio }) => !audio.paused);
-  if (!hasPlayingDeck && playlist.length) await startAutoDj();
-  if (!Object.values(audioDecks).some(({ audio }) => !audio.paused)) {
-    throw new Error("Escolha uma música ou adicione faixas à playlist antes de entrar ao vivo.");
-  }
   const { error } = await client.from("live_settings").update({
     is_live: true,
     updated_by: currentUser.id,
@@ -1868,7 +1872,9 @@ async function startDjLive() {
   const trackState = currentTrackState();
   renderNowPlaying(trackState.title, trackState.deck, trackState.playing, trackState.autoDj, trackState.djName, trackState.artworkUrl);
   logDeckPlayback(trackState.deck);
-  $("#autoDjStatus").textContent = `Ao vivo: ${trackState.title}`;
+  $("#autoDjStatus").textContent = trackState.title === "Nenhuma faixa"
+    ? "Ao vivo sem música · ative o microfone ou inicie o Auto DJ"
+    : `Ao vivo: ${trackState.title}`;
   await updateRoomPresence();
   let signalingError = null;
   try {
@@ -1894,7 +1900,13 @@ async function startDjLive() {
   if (signalingError) {
     reportError(signalingError, roomNotice, "Live ligada, mas o sinal ao vivo falhou");
   } else {
-    setMessage(roomNotice, "Você está ao vivo. A sala já pode receber espectadores.", "success");
+    setMessage(
+      roomNotice,
+      trackState.title === "Nenhuma faixa"
+        ? "Você está ao vivo. A sala está pronta; ative o microfone ou comece uma faixa para enviar áudio."
+        : "Você está ao vivo. A sala já pode receber espectadores.",
+      "success"
+    );
   }
 }
 
@@ -2930,6 +2942,7 @@ function syncSelectedPlaylist() {
   playlistOwnerSelect.options[0].textContent = `Minha playlist · ${getActiveDjName()}`;
   playlistOwnerSelect.options[1].textContent = `Playlist de ${otherDjName}`;
   playlistOwnerSelect.value = selectedPlaylistView;
+  refreshCustomSelect(playlistOwnerSelect);
   selectedPlaylistOwnerId = selectedPlaylistView === "mine"
     ? currentUser.id
     : getOtherPlaylistOwnerId();
@@ -3612,6 +3625,7 @@ function renderBanForm(userId, name) {
   $("#banTargetName").textContent = `Bloquear a conta de ${name}`;
   $("#banReason").value = "";
   $("#banDuration").value = "24_hours";
+  refreshCustomSelect($("#banDuration"));
   $("#audienceBanForm").hidden = false;
   $("#banReason").focus();
 }
@@ -5903,7 +5917,7 @@ trackFileInput.addEventListener("change", () => {
   if (file) trackDropZone.querySelector("span").textContent = `Selecionado: ${file.name}`;
 });
 
-document.querySelectorAll("#scheduleDj, #scheduleWeekday").forEach(enhanceCustomSelect);
+document.querySelectorAll(".live-page select:not([hidden])").forEach(enhanceCustomSelect);
 wireDeck("A");
 wireDeck("B");
 document.querySelectorAll("[data-hot-cue]").forEach((button) => {
