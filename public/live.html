@@ -701,7 +701,7 @@
               <div class="playlist-hero-stats">
                 <span id="playlistTrackCount">0 faixas</span>
                 <span id="playlistTotalDuration">0:00 no total</span>
-                <span class="playlist-now-playing" id="playlistNowPlaying" role="status" aria-live="polite">Sem música a tocar</span>
+                <span class="playlist-now-playing" id="playlistNowPlaying" role="status" aria-live="polite">Nenhuma música tocando</span>
               </div>
             </div>
           </div>
@@ -718,7 +718,10 @@
               <input id="playlistSearchInput" type="search" placeholder="Pesquisar nesta playlist…" autocomplete="off">
             </label>
             <div class="playlist-restart-control" id="playlistRestartControl">
-              <button class="button button-ghost playlist-restart-button" id="restartPlaylistButton" type="button" aria-label="Reiniciar o Auto DJ desde a primeira faixa" disabled>↻ Recomeçar lista</button>
+              <button class="button button-ghost playlist-restart-button" id="restartPlaylistButton" type="button" aria-label="Reiniciar a playlist desde a primeira faixa" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 7v5h-5M4.9 9a7 7 0 0 1 11.6-2L20 12M4 17v-5h5m10.1 3a7 7 0 0 1-11.6 2L4 12"/></svg>
+                <span>Reiniciar playlist</span>
+              </button>
             </div>
           </div>
           <p class="playlist-owner-hint" id="playlistOwnerHint" aria-live="polite">A playlist escolhida define a ordem do Auto DJ.</p>

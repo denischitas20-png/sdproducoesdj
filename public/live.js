@@ -3170,8 +3170,8 @@ function renderPlaylist() {
   ));
   const playingTrack = playingDeck ? audioDecks[playingDeck].track : null;
   playlistNowPlaying.textContent = playingTrack
-    ? `${hostingLive ? "NO AR" : "A TOCAR"} · DECK ${playingDeck} · ${playingTrack.title}`
-    : "Sem música a tocar";
+    ? `${hostingLive ? "NO AR" : "TOCANDO"} · DECK ${playingDeck} · ${playingTrack.title}`
+    : "Nenhuma música tocando";
   playlistNowPlaying.classList.toggle("is-live", Boolean(hostingLive && playingTrack));
 
   const heroArtworkUrl = playlist.length ? safeImageUrl(playlist[0].tracks.artwork_url || "") : "";
@@ -3197,6 +3197,7 @@ function renderPlaylist() {
     .filter(({ entry }) => !query || entry.tracks.title.toLocaleLowerCase("pt-BR").includes(query));
   if (!visiblePlaylist.length) {
     const row = document.createElement("tr");
+    row.className = "playlist-row";
     const cell = document.createElement("td");
     cell.className = "playlist-empty";
     cell.colSpan = 3;
