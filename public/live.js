@@ -137,6 +137,7 @@ let songRequests = [];
 let microphoneStream = null;
 let microphoneSourceNode = null;
 let microphoneGainNode = null;
+let microphoneMonitorGainNode = null;
 let microphoneAnalyserNode = null;
 let microphoneSamples = null;
 let microphoneEchoDelayNode = null;
@@ -144,6 +145,7 @@ let microphoneEchoGainNode = null;
 let microphoneReverbNode = null;
 let microphoneReverbGainNode = null;
 let microphoneMuted = false;
+let microphoneMonitorEnabled = false;
 let microphoneMeterFrame = 0;
 let microphoneLastVoiceAt = 0;
 let microphoneDucked = false;
@@ -1209,15 +1211,27 @@ function updateMicrophoneMeter(level = 0, voiceDetected = false) {
 
 function updateMicrophoneState() {
   const isEnabled = Boolean(microphoneStream);
+  const isMonitorEnabled = isEnabled && microphoneMonitorEnabled;
   $("#microphoneButton").setAttribute("aria-pressed", String(isEnabled));
   $("#microphoneButtonLabel").textContent = isEnabled ? "MIC ON" : "MIC OFF";
   $("#microphoneButton").classList.toggle("is-active", isEnabled);
   $("#microphoneMuteButton").setAttribute("aria-pressed", String(microphoneMuted));
   $("#microphoneMuteButton").classList.toggle("is-active", microphoneMuted);
+  $("#microphoneMonitorButton").disabled = !isEnabled;
+  $("#microphoneMonitorButton").setAttribute("aria-pressed", String(isMonitorEnabled));
+  $("#microphoneMonitorButton").textContent = isMonitorEnabled ? "Parar retorno local" : "Ouvir meu microfone";
+  $("#microphoneMonitorButton").classList.toggle("is-active", isMonitorEnabled);
+  if (microphoneMonitorGainNode && audioContext) {
+    microphoneMonitorGainNode.gain.setTargetAtTime(
+      isMonitorEnabled && !microphoneMuted ? .55 : 0,
+      audioContext.currentTime,
+      .025
+    );
+  }
   setMessage(
     $("#microphoneStatus"),
     isEnabled
-      ? `${hostingLive ? "Microfone ativo na transmissão." : "Microfone ativo; entre ao vivo para transmitir a sua voz."}${microphoneMuted ? " Microfone em mute." : ""}`
+      ? `${hostingLive ? "Microfone ativo na transmissão." : "Microfone ativo; entre ao vivo para transmitir a sua voz."}${microphoneMuted ? " Microfone em mute." : isMonitorEnabled ? " Retorno local ligado; use fones." : " Para se ouvir, ative o retorno local."}`
       : "O microfone está desligado.",
     isEnabled ? "success" : null
   );
@@ -1244,6 +1258,7 @@ function stopMicrophone() {
   microphoneStream.getTracks().forEach((track) => track.stop());
   if (microphoneSourceNode) microphoneSourceNode.disconnect();
   if (microphoneGainNode) microphoneGainNode.disconnect();
+  if (microphoneMonitorGainNode) microphoneMonitorGainNode.disconnect();
   if (microphoneAnalyserNode) microphoneAnalyserNode.disconnect();
   if (microphoneEchoDelayNode) microphoneEchoDelayNode.disconnect();
   if (microphoneEchoGainNode) microphoneEchoGainNode.disconnect();
@@ -1252,12 +1267,14 @@ function stopMicrophone() {
   microphoneStream = null;
   microphoneSourceNode = null;
   microphoneGainNode = null;
+  microphoneMonitorGainNode = null;
   microphoneAnalyserNode = null;
   microphoneSamples = null;
   microphoneEchoDelayNode = null;
   microphoneEchoGainNode = null;
   microphoneReverbNode = null;
   microphoneReverbGainNode = null;
+  microphoneMonitorEnabled = false;
   microphoneLastVoiceAt = 0;
   microphoneDucked = false;
   updateMicrophoneMeter();
@@ -1316,6 +1333,7 @@ async function toggleMicrophone() {
   try {
     microphoneSourceNode = audioContext.createMediaStreamSource(stream);
     microphoneGainNode = audioContext.createGain();
+    microphoneMonitorGainNode = audioContext.createGain();
     microphoneAnalyserNode = audioContext.createAnalyser();
     microphoneEchoDelayNode = audioContext.createDelay(1);
     microphoneEchoGainNode = audioContext.createGain();
@@ -1324,6 +1342,7 @@ async function toggleMicrophone() {
     microphoneAnalyserNode.fftSize = 512;
     microphoneSamples = new Uint8Array(microphoneAnalyserNode.fftSize);
     microphoneGainNode.gain.value = microphoneMuted ? 0 : Number($("#microphoneVolume").value);
+    microphoneMonitorGainNode.gain.value = 0;
     microphoneEchoDelayNode.delayTime.value = .24;
     const impulseLength = Math.floor(audioContext.sampleRate * 1.1);
     const impulse = audioContext.createBuffer(2, impulseLength, audioContext.sampleRate);
@@ -1337,6 +1356,8 @@ async function toggleMicrophone() {
     microphoneSourceNode.connect(microphoneGainNode);
     microphoneGainNode.connect(microphoneAnalyserNode);
     microphoneAnalyserNode.connect(mixDestination);
+    microphoneGainNode.connect(microphoneMonitorGainNode);
+    microphoneMonitorGainNode.connect(audioContext.destination);
     microphoneGainNode.connect(microphoneEchoDelayNode);
     microphoneEchoDelayNode.connect(microphoneEchoGainNode);
     microphoneEchoGainNode.connect(mixDestination);
@@ -1348,6 +1369,7 @@ async function toggleMicrophone() {
     stream.getTracks().forEach((item) => item.stop());
     if (microphoneSourceNode) microphoneSourceNode.disconnect();
     if (microphoneGainNode) microphoneGainNode.disconnect();
+    if (microphoneMonitorGainNode) microphoneMonitorGainNode.disconnect();
     if (microphoneAnalyserNode) microphoneAnalyserNode.disconnect();
     if (microphoneEchoDelayNode) microphoneEchoDelayNode.disconnect();
     if (microphoneEchoGainNode) microphoneEchoGainNode.disconnect();
@@ -1355,6 +1377,7 @@ async function toggleMicrophone() {
     if (microphoneReverbGainNode) microphoneReverbGainNode.disconnect();
     microphoneSourceNode = null;
     microphoneGainNode = null;
+    microphoneMonitorGainNode = null;
     microphoneAnalyserNode = null;
     microphoneSamples = null;
     microphoneEchoDelayNode = null;
@@ -5823,6 +5846,11 @@ $("#crossfader").addEventListener("input", applyMixer);
 $("#masterVolume").addEventListener("input", applyMixer);
 $("#microphoneButton").addEventListener("click", () => {
   toggleMicrophone().catch((error) => reportError(error, $("#microphoneStatus"), "Microfone indisponível"));
+});
+$("#microphoneMonitorButton").addEventListener("click", () => {
+  if (!microphoneStream) return;
+  microphoneMonitorEnabled = !microphoneMonitorEnabled;
+  updateMicrophoneState();
 });
 $("#microphoneVolume").addEventListener("input", (event) => {
   const volume = Number(event.currentTarget.value);
