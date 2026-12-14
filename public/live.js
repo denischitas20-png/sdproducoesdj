@@ -2260,6 +2260,10 @@ async function checkAdmin() {
   if (isAdmin) {
     localStorage.setItem("dj-live-offline-admin", "true");
     adminPanel.hidden = false;
+    if (window.location.hash === "#painel" && !window.__painelScrolled) {
+      window.__painelScrolled = true;
+      requestAnimationFrame(() => adminPanel.scrollIntoView({ behavior: "smooth", block: "start" }));
+    }
     setRemoteFormsDisabled(!navigator.onLine);
     await Promise.all([
       window.DjPrivateChat?.mount(client, currentUser, currentProfile),
@@ -2274,10 +2278,6 @@ async function checkAdmin() {
     });
     await updateRoomPresence();
     if (identityNotice) setAdminMessage(identityNotice, "error");
-    if (window.location.hash === "#painel" && !window.__painelScrolled) {
-      window.__painelScrolled = true;
-      requestAnimationFrame(() => adminPanel.scrollIntoView({ behavior: "smooth", block: "start" }));
-    }
   } else {
     await window.DjPrivateChat?.unmount();
     adminPanel.hidden = true;
@@ -3094,7 +3094,7 @@ function beginTrackEdit(track) {
   $("#trackFileInput").required = false;
   $("#saveTrackButton").textContent = "Salvar alterações";
   $("#cancelTrackEditButton").hidden = false;
-  $("#trackTitleInput").focus();
+  $("#trackTitleInput").focus({ preventScroll: true });
   $("#uploadForm").scrollIntoView({ behavior: "smooth", block: "center" });
 }
 

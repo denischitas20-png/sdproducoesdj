@@ -1384,6 +1384,30 @@
   .live-page .playlist-owner-hint { margin-inline: 13px; }
   .live-page .track-library-toolbar { grid-template-columns: minmax(0,1fr); }
   .live-page .track-owner-filter { width: 100%; }
+  .live-page .track-list,
+  .live-page .history-list {
+    max-height: none;
+    overflow: visible;
+    overscroll-behavior: auto;
+  }
+  .live-page .track-item-actions {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 6px;
+  }
+  .live-page .track-item-actions button {
+    display: flex;
+    min-width: 0;
+    min-height: 40px;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    font-size: 10px;
+    text-align: center;
+    white-space: normal;
+  }
+  .live-page .track-item-actions .track-add-button { grid-column: 1 / -1; }
   .live-page .playlist-table { min-width: 0; }
   .live-page .playlist-table thead { display: none; }
   .live-page .playlist-table,
@@ -1411,6 +1435,43 @@
   }
   .live-page .playlist-table .playlist-index { align-self: center; }
   .live-page .playlist-table .playlist-actions-cell { grid-column: 1 / -1; }
-  .live-page .playlist-actions { gap: 5px; }
-  .live-page .playlist-actions button { min-height: 32px; padding-inline: 9px; font-size: 9px; }
+  .live-page .playlist-actions {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 6px;
+  }
+  .live-page .playlist-actions button {
+    min-width: 0;
+    min-height: 40px;
+    padding: 6px;
+    font-size: 10px;
+    white-space: normal;
+  }
+  .live-page .chat-card { min-height: 0; }
+  .live-page .chat-messages { min-height: 200px; max-height: 280px; }
+}
+
+@media (max-width: 640px) {
+  .admin-quick-nav {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    overflow: visible;
+    scrollbar-width: none;
+  }
+  .admin-quick-nav::-webkit-scrollbar { display: none; }
+  .admin-quick-nav a {
+    min-width: 0;
+    min-height: 44px;
+    padding: 5px 4px;
+    font-size: 9px;
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
+  }
+  .live-page .admin-tools-section,
+  .live-page .audience-section,
+  .live-page .mixer,
+  .live-page .library-grid,
+  .live-page .dj-private-chat,
+  .live-page .history-section { scroll-margin-top: 205px; }
 }
