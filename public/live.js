@@ -32,6 +32,7 @@ const microphoneLevelSegments = [...microphoneLevelMeter.querySelectorAll(".micr
 const trackLibrary = $("#trackLibrary");
 const playlistList = $("#playlistList");
 const playlistOwnerSelect = $("#playlistOwnerSelect");
+const playlistSearchInput = $("#playlistSearchInput");
 const trackSearchInput = $("#trackSearchInput");
 const trackOwnerFilter = $("#trackOwnerFilter");
 const adminHistory = $("#adminHistory");
@@ -757,6 +758,7 @@ function renderLiveState(live, djName = liveDjName) {
   $("#startLiveButton").hidden = !isAdmin || hostingLive || live;
   $("#stopLiveButton").hidden = !hostingLive;
   updateLiveListenerControls();
+  renderPlaylist();
 }
 
 function setNowPlayingArtwork(url) {
@@ -3122,19 +3124,64 @@ function renderLibrary() {
 function renderPlaylist() {
   const restartButton = $("#restartPlaylistButton");
   if (restartButton) restartButton.disabled = playlist.length === 0;
-  if (!playlist.length) {
+  const playlistTrackCount = $("#playlistTrackCount");
+  const playlistTotalDuration = $("#playlistTotalDuration");
+  const playlistHeroArt = $("#playlistHeroArt");
+  const playlistNowPlaying = $("#playlistNowPlaying");
+  const totalDuration = playlist.reduce((total, entry) => {
+    const duration = Number(entry.tracks.duration_seconds);
+    return total + (Number.isFinite(duration) && duration > 0 ? duration : 0);
+  }, 0);
+  playlistTrackCount.textContent = `${playlist.length} ${playlist.length === 1 ? "faixa" : "faixas"}`;
+  playlistTotalDuration.textContent = `${formatAudioTime(totalDuration)} no total`;
+
+  const playingDeck = ["A", "B"].find((deckName) => (
+    !audioDecks[deckName].audio.paused
+    && !audioDecks[deckName].audio.ended
+    && audioDecks[deckName].track
+  ));
+  const playingTrack = playingDeck ? audioDecks[playingDeck].track : null;
+  playlistNowPlaying.textContent = playingTrack
+    ? `${hostingLive ? "NO AR" : "A TOCAR"} · DECK ${playingDeck} · ${playingTrack.title}`
+    : "Sem música a tocar";
+  playlistNowPlaying.classList.toggle("is-live", Boolean(hostingLive && playingTrack));
+
+  const heroArtworkUrl = playlist.length ? safeImageUrl(playlist[0].tracks.artwork_url || "") : "";
+  playlistHeroArt.replaceChildren();
+  playlistHeroArt.classList.toggle("is-placeholder", !heroArtworkUrl);
+  if (heroArtworkUrl) {
+    const image = document.createElement("img");
+    image.src = heroArtworkUrl;
+    image.alt = "";
+    image.loading = "lazy";
+    image.addEventListener("error", () => {
+      playlistHeroArt.replaceChildren(document.createTextNode("♫"));
+      playlistHeroArt.classList.add("is-placeholder");
+    }, { once: true });
+    playlistHeroArt.append(image);
+  } else {
+    playlistHeroArt.textContent = "♫";
+  }
+
+  const query = playlistSearchInput.value.trim().toLocaleLowerCase("pt-BR");
+  const visiblePlaylist = playlist
+    .map((entry, index) => ({ entry, index }))
+    .filter(({ entry }) => !query || entry.tracks.title.toLocaleLowerCase("pt-BR").includes(query));
+  if (!visiblePlaylist.length) {
     const row = document.createElement("tr");
     const cell = document.createElement("td");
     cell.className = "playlist-empty";
     cell.colSpan = 3;
-    cell.textContent = selectedPlaylistView === "mine"
+    cell.textContent = playlist.length
+      ? "Nenhuma música corresponde a essa pesquisa."
+      : selectedPlaylistView === "mine"
       ? "Sua playlist está vazia. Adicione uma faixa da biblioteca para começar."
       : `A playlist do ${getOtherDjName()} ainda não tem faixas.`;
     row.append(cell);
     playlistList.replaceChildren(row);
     return;
   }
-  playlistList.replaceChildren(...playlist.map((entry, index) => {
+  playlistList.replaceChildren(...visiblePlaylist.map(({ entry, index }) => {
     const track = entry.tracks;
     const row = document.createElement("tr");
     row.className = "playlist-row";
@@ -3146,23 +3193,43 @@ function renderPlaylist() {
 
     const titleCell = document.createElement("td");
     titleCell.className = "playlist-title-cell";
+    const artwork = document.createElement("span");
+    artwork.className = "playlist-track-artwork";
+    const artworkUrl = safeImageUrl(track.artwork_url || "");
+    if (artworkUrl) {
+      const image = document.createElement("img");
+      image.src = artworkUrl;
+      image.alt = "";
+      image.loading = "lazy";
+      image.addEventListener("error", () => {
+        artwork.replaceChildren(document.createTextNode("♫"));
+        artwork.classList.add("is-placeholder");
+      }, { once: true });
+      artwork.append(image);
+    } else {
+      artwork.classList.add("is-placeholder");
+      artwork.textContent = "♫";
+    }
+
+    const copy = document.createElement("span");
+    copy.className = "playlist-track-copy";
     const title = document.createElement("strong");
     title.className = "playlist-track-title";
     title.textContent = track.title;
-    titleCell.append(title);
+    copy.append(title);
     const owner = document.createElement("span");
     owner.className = "playlist-track-owner";
     owner.textContent = entry.added_by
       ? entry.added_by === currentUser?.id ? "Adicionada por você" : `Playlist de ${getOtherDjName()}`
       : "Faixa da lista antiga";
-    titleCell.append(owner);
+    copy.append(owner);
     const metadata = document.createElement("span");
     metadata.className = "playlist-track-meta";
     metadata.textContent = [
       track.bpm ? `${track.bpm} BPM` : "",
       formatAudioTime(track.duration_seconds)
     ].filter(Boolean).join(" · ");
-    if (metadata.textContent) titleCell.append(metadata);
+    if (metadata.textContent) copy.append(metadata);
     const playingDeck = ["A", "B"].find((deckName) => (
       !audioDecks[deckName].audio.paused
       && !audioDecks[deckName].audio.ended
@@ -3173,8 +3240,9 @@ function renderPlaylist() {
       const state = document.createElement("span");
       state.className = "playlist-track-state";
       state.textContent = hostingLive ? `NO AR · DECK ${playingDeck}` : `A TOCAR · DECK ${playingDeck}`;
-      titleCell.append(state);
+      copy.append(state);
     }
+    titleCell.append(artwork, copy);
     row.append(titleCell);
 
     const actionsCell = document.createElement("td");
@@ -5383,9 +5451,6 @@ function buildPhysicalConsole() {
     button.append(text);
     effectButtons.append(button);
   });
-  const restartPlaylistButton = createHardwareButton("Recomeçar lista", "restartPlaylistButton");
-  restartPlaylistButton.setAttribute("aria-label", "Reiniciar o Auto DJ desde a primeira faixa");
-  $("#nextTrackButton").after(restartPlaylistButton);
   buildGraphicEqualizerPanel();
 }
 
@@ -5552,6 +5617,7 @@ function wireDeck(deckName) {
   });
   deck.audio.addEventListener("ended", () => {
     updateDeckDisplay(deckName);
+    renderPlaylist();
     if (autoDj && deckName === currentDeck) {
       nextAutoDjTrack().catch((error) => {
         stopAutoDj();
@@ -5668,6 +5734,7 @@ playlistOwnerSelect.addEventListener("change", () => {
 });
 trackSearchInput.addEventListener("input", renderLibrary);
 trackOwnerFilter.addEventListener("change", renderLibrary);
+playlistSearchInput.addEventListener("input", renderPlaylist);
 $("#djAdminList").addEventListener("click", (event) => {
   if (!(event.target instanceof Element)) return;
   const editButton = event.target.closest("[data-edit-dj-admin]");

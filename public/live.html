@@ -691,16 +691,35 @@
           <ul class="track-list" id="trackLibrary"></ul>
         </section>
 
-        <section class="library-section">
-          <div class="subsection-heading">
-            <div><p class="section-number">PRÓXIMAS A TOCAR</p><h3 id="playlistHeading">Playlist do DJ Dario</h3></div>
+        <section class="library-section playlist-library-section">
+          <div class="playlist-hero">
+            <div class="playlist-hero-art" id="playlistHeroArt" aria-hidden="true">♫</div>
+            <div class="playlist-hero-copy">
+              <p class="section-number">BIBLIOTECA DO DJ</p>
+              <h3 id="playlistHeading">Playlist do DJ Dario</h3>
+              <p>Suas músicas, organizadas para a próxima sessão.</p>
+              <div class="playlist-hero-stats">
+                <span id="playlistTrackCount">0 faixas</span>
+                <span id="playlistTotalDuration">0:00 no total</span>
+                <span class="playlist-now-playing" id="playlistNowPlaying" role="status" aria-live="polite">Sem música a tocar</span>
+              </div>
+            </div>
+          </div>
+          <div class="playlist-toolbar">
             <label class="playlist-owner-picker">
-              <span>Escolher playlist</span>
+              <span>Playlist</span>
               <select id="playlistOwnerSelect" aria-describedby="playlistOwnerHint">
                 <option value="mine">Minha playlist</option>
                 <option value="other">Playlist do outro DJ</option>
               </select>
             </label>
+            <label class="playlist-search">
+              <span class="sr-only">Pesquisar nesta playlist</span>
+              <input id="playlistSearchInput" type="search" placeholder="Pesquisar nesta playlist…" autocomplete="off">
+            </label>
+            <div class="playlist-restart-control" id="playlistRestartControl">
+              <button class="button button-ghost playlist-restart-button" id="restartPlaylistButton" type="button" aria-label="Reiniciar o Auto DJ desde a primeira faixa" disabled>↻ Recomeçar lista</button>
+            </div>
           </div>
           <p class="playlist-owner-hint" id="playlistOwnerHint" aria-live="polite">A playlist escolhida define a ordem do Auto DJ.</p>
           <div class="playlist-table-wrap" role="region" aria-label="Playlist do Auto DJ" tabindex="0">
@@ -708,7 +727,7 @@
               <thead>
                 <tr>
                   <th scope="col">N.º</th>
-                  <th scope="col">Música e detalhes</th>
+                  <th scope="col">Música</th>
                   <th scope="col">Ações</th>
                 </tr>
               </thead>
