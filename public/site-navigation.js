@@ -5,6 +5,7 @@ document.querySelectorAll(".site-menu-toggle").forEach((toggle) => {
 
   const setOpen = (isOpen) => {
     nav.classList.toggle("is-open", isOpen);
+    header.classList.toggle("is-menu-open", isOpen);
     toggle.setAttribute("aria-expanded", String(isOpen));
     toggle.setAttribute("aria-label", isOpen ? "Fechar navegação" : "Abrir navegação");
   };
