@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0a0908">
   <title>Live | DJ Dario &amp; DJ Slash</title>
-  <meta name="description" content="Entre na sala ao vivo de DJ Dario & DJ Slash, ouça a mesa, conversa no chat e acompanha o Auto DJ.">
+  <meta name="description" content="Entre na sala ao vivo de DJ Dario & DJ Slash, ouça a mesa, converse no chat e acompanhe o Auto DJ.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
@@ -47,7 +47,7 @@
       <div>
         <p class="section-number">RÁDIO ONLINE · DJ DARIO &amp; DJ SLASH</p>
         <h1>RÁDIO <span>DJ</span></h1>
-        <p class="live-intro-copy">Clique para ouvir sem conta; a rádio não peça acesso ao seu microfone nem à sua câmera.</p>
+        <p class="live-intro-copy">Clique para ouvir sem conta; a rádio não pede acesso ao seu microfone nem à sua câmera.</p>
       </div>
       <div class="account-box">
         <div class="account-summary" id="accountSummary">
@@ -63,7 +63,7 @@
     </section>
 
     <div class="connection-message" id="connectionMessage" role="status">
-      Verificando a conexão à banco de dados…
+      Verificando a conexão com o banco de dados…
     </div>
     <p class="live-announcement" id="liveAnnouncement" hidden></p>
 
@@ -86,7 +86,7 @@
             <div class="now-playing" id="nowPlaying" hidden>
               <div class="now-playing-artwork" id="nowPlayingArtwork" aria-label="Capa da música">♪</div>
               <div class="now-playing-copy">
-                <span class="now-playing-label">A TOCAR AGORA</span>
+                <span class="now-playing-label">TOCANDO AGORA</span>
                 <strong id="nowPlayingTitle">Escolhendo música</strong>
                 <span class="now-playing-deck" id="nowPlayingDeck">DECK A</span>
                 <div class="now-playing-progress" aria-hidden="true"><span id="nowPlayingProgress"></span></div>
@@ -108,7 +108,7 @@
             <span>VOLUME</span>
             <input id="liveListenerVolume" type="range" min="0" max="1" step="0.01" value="0.85" aria-label="Volume da transmissão">
           </label>
-          <span class="live-listener-status" id="liveListenerStatus" role="status" aria-live="polite">À aguarde da transmissão ao vivo.</span>
+          <span class="live-listener-status" id="liveListenerStatus" role="status" aria-live="polite">Aguardando a transmissão ao vivo.</span>
         </div>
         <div class="dj-live-controls" id="djLiveControls" hidden>
           <button class="button button-primary" id="startLiveButton" type="button">
@@ -124,12 +124,12 @@
           <span class="audience-pill" aria-label="Pessoas ligadas à sala">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6.2 9.5-6.2 9.5 6.2 9.5 6.2-3.4 6.2-9.5 6.2S2.5 12 2.5 12Z"></path><circle cx="12" cy="12" r="2.7"></circle></svg>
             <strong id="viewerCount">0</strong>
-            <span>ligados à sala</span>
+            <span>conectados à sala</span>
           </span>
           <span class="stream-platform" id="streamPlatform">SALA DJ · ÁUDIO AO VIVO</span>
         </div>
         <div class="radio-reactions" aria-label="Reações ao vivo">
-          <span>Reage à live</span>
+          <span>Reaja à live</span>
           <button type="button" data-radio-reaction="🔥" aria-label="Reagir com fogo">🔥</button>
           <button type="button" data-radio-reaction="❤️" aria-label="Reagir com coração">❤️</button>
           <button type="button" data-radio-reaction="🎶" aria-label="Reagir com música">🎶</button>
@@ -221,7 +221,7 @@
         </label>
         <div class="profile-avatar-preview" id="profileAvatarPreview" aria-label="Pré-visualização da foto">♪</div>
         <button class="button button-primary" type="submit">Salvar perfil</button>
-        <p class="form-message" id="profileNotice">Escolha uma imagem ou cola um link HTTPS. Se deixares o link vazio, use a foto Google.</p>
+        <p class="form-message" id="profileNotice">Escolha uma imagem ou cole um link HTTPS. Se deixar o link vazio, usamos a foto do Google.</p>
       </form>
     </section>
 
@@ -233,7 +233,7 @@
         </div>
         <span class="admin-badge">ADMIN</span>
       </div>
-      <p class="admin-description">Controla a transmissão, o microfone, a biblioteca e a mesa. A música da mesa é transmitida para quem está a ouvir.</p>
+      <p class="admin-description">Controle a transmissão, o microfone, a biblioteca e a mesa. A música da mesa é transmitida para quem está ouvindo.</p>
 
       <section class="audience-section" aria-labelledby="audienceHeading">
         <div class="subsection-heading">
@@ -241,17 +241,17 @@
             <p class="section-number">SALA AO VIVO</p>
             <h3 id="audienceHeading">Espectadores ligados</h3>
           </div>
-          <span class="audience-total"><strong id="audienceCount">0</strong> ligados à sala</span>
+          <span class="audience-total"><strong id="audienceCount">0</strong> conectados à sala</span>
         </div>
         <ul class="audience-list" id="audienceList" aria-live="polite">
           <li class="audience-empty">Aguardando espectadores.</li>
         </ul>
-        <p class="audience-privacy-note">Cada conta ligada é contada uma vez, mesmo com várias separadores; os visitantes sem sessão são agrupados por navegador. Este número mede conexões à sala, não confirme que o áudio esteja a tocar.</p>
+        <p class="audience-privacy-note">Cada conta ligada é contada uma vez, mesmo com várias abas; os visitantes sem sessão são agrupados por navegador. Este número mede conexões à sala, não confirma que o áudio esteja tocando.</p>
         <form class="moderation-form" id="audienceBanForm" novalidate hidden>
           <strong id="banTargetName">Bloquear conta</strong>
           <input id="banTargetUserId" type="hidden">
           <label for="banReason">Motivo do bloqueio</label>
-          <textarea id="banReason" rows="2" maxlength="500" required placeholder="Descreve o motivo (até 500 caracteres)"></textarea>
+          <textarea id="banReason" rows="2" maxlength="500" required placeholder="Descreva o motivo (até 500 caracteres)"></textarea>
           <label for="banDuration">Duração</label>
           <select id="banDuration">
             <option value="24_hours">24 horas</option>
@@ -268,7 +268,7 @@
           <h4 id="activeBansHeading">Contas bloqueadas</h4>
           <ul class="admin-list" id="activeBansList"></ul>
         </section>
-        <p class="audience-privacy-note">Os bloqueios estão associados à conta Google e aplicam-se ao chat. Não identificam o dispositivo nem impedem a uso de outra conta ou uma visita sem sessão.</p>
+        <p class="audience-privacy-note">Os bloqueios estão associados à conta Google e aplicam-se ao chat. Não identificam o dispositivo nem impedem o uso de outra conta ou uma visita sem sessão.</p>
       </section>
 
       <section class="admin-tools-section" aria-labelledby="activityHeading">
@@ -283,7 +283,7 @@
         </div>
         <div class="activity-chart" id="activityChart" aria-label="Gráfico diário de mensagens e faixas tocadas"></div>
         <div class="activity-legend"><span><i class="message-legend"></i>Mensagens</span><span><i class="track-legend"></i>Faixas tocadas</span></div>
-        <p class="audience-privacy-note">O gráfico histórico use mensagens e reproduções registadas; não estima visitantes de dias anteriores à ativação da presença.</p>
+        <p class="audience-privacy-note">O gráfico histórico usa mensagens e reproduções registadas; não estima visitantes de dias anteriores à ativação da presença.</p>
       </section>
 
       <section class="admin-tools-section" aria-labelledby="djAdminsHeading">
@@ -320,7 +320,7 @@
               <option value="0">Domingo</option>
             </select>
           </div>
-          <label>Comece<input id="scheduleStart" type="time" required></label>
+          <label>Começa<input id="scheduleStart" type="time" required></label>
           <label>Termina<input id="scheduleEnd" type="time" required></label>
           <button class="button button-primary" type="submit">Salvar horário</button>
         </form>
@@ -361,7 +361,7 @@
           </div>
           <span class="offline-state" id="offlineState">ONLINE</span>
         </div>
-        <p class="mixer-caption">A mesa toca localmente até carregares em “Entrar ao vivo”. Escolha ou arrasta uma faixa para um deck; ao entrar ao vivo, o áudio e o DJ selecionado aparecem para os espectadores.</p>
+        <p class="mixer-caption">A mesa toca localmente até você clicar em “Entrar ao vivo”. Escolha ou arraste uma faixa para um deck; ao entrar ao vivo, o áudio e o DJ selecionado aparecem para os espectadores.</p>
         <div class="mixer-studio">
           <article class="deck deck-a">
             <div class="deck-heading">
@@ -369,7 +369,7 @@
               <span class="deck-status" id="deckAStatus">PARADO</span>
             </div>
             <div class="deck-playback">
-              <button class="deck-platter" id="deckAPlatter" type="button" aria-label="Roda do Deck A; arrasta para fazer scratch ou use as setas do teclado"><span></span></button>
+              <button class="deck-platter" id="deckAPlatter" type="button" aria-label="Roda do Deck A; arraste para fazer scratch ou use as setas do teclado"><span></span></button>
               <div class="deck-track-controls">
                 <div class="deck-track-picker">
                   <button class="deck-track-picker-trigger" id="deckASelectButton" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="deckAOptions">
@@ -410,7 +410,7 @@
                 <output id="deckAEqLowValue">0 dB</output>
               </label>
             </div>
-            <div class="deck-eq-presets" role="group" aria-label="Padrões sonoras do Deck A">
+            <div class="deck-eq-presets" role="group" aria-label="Padrões sonoros do Deck A">
               <button type="button" data-eq-preset="A:bass" aria-pressed="false">Graves +</button>
               <button type="button" data-eq-preset="A:remix" aria-pressed="false">Remix</button>
               <button type="button" data-eq-preset="A:muffled" aria-pressed="false">Abafado</button>
@@ -530,7 +530,7 @@
               <span class="deck-status" id="deckBStatus">PARADO</span>
             </div>
             <div class="deck-playback">
-              <button class="deck-platter" id="deckBPlatter" type="button" aria-label="Roda do Deck B; arrasta para fazer scratch ou use as setas do teclado"><span></span></button>
+              <button class="deck-platter" id="deckBPlatter" type="button" aria-label="Roda do Deck B; arraste para fazer scratch ou use as setas do teclado"><span></span></button>
               <div class="deck-track-controls">
                 <div class="deck-track-picker">
                   <button class="deck-track-picker-trigger" id="deckBSelectButton" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="deckBOptions">
@@ -571,7 +571,7 @@
                 <output id="deckBEqLowValue">0 dB</output>
               </label>
             </div>
-            <div class="deck-eq-presets" role="group" aria-label="Padrões sonoras do Deck B">
+            <div class="deck-eq-presets" role="group" aria-label="Padrões sonoros do Deck B">
               <button type="button" data-eq-preset="B:bass" aria-pressed="false">Graves +</button>
               <button type="button" data-eq-preset="B:remix" aria-pressed="false">Remix</button>
               <button type="button" data-eq-preset="B:muffled" aria-pressed="false">Abafado</button>

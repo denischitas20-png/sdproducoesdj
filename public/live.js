@@ -770,7 +770,7 @@ function renderNowPlaying(title, deckName, playing, isAutoDj = autoDj, djName = 
   nowPlaying.hidden = false;
   nowPlaying.classList.toggle("is-playing", Boolean(playing));
   streamFrame.classList.add("has-now-playing");
-  $("#stageKicker").textContent = playing ? "A TOCAR AGORA" : "EM PAUSA";
+  $("#stageKicker").textContent = playing ? "TOCANDO AGORA" : "EM PAUSA";
   $("#stageMessage").textContent = title;
   updateNowPlayingProgress(deckName);
   const safeArtworkUrl = safeImageUrl(artworkUrl);
@@ -5248,7 +5248,7 @@ function updateNetworkState() {
     setConnection("Sem conexão à Internet. O Auto DJ só consegue reproduzir músicas descarregadas neste navegador.", "error");
     restoreOfflinePlaylist();
   } else if (client) {
-    setConnection("Conexão à Internet disponível. Restabelecendo conexão à banco de dados…");
+    setConnection("Conexão à Internet disponível. Restabelecendo conexão com o banco de dados…");
     client.auth.getSession().then(({ data, error }) => {
       if (error) throw error;
       return handleSession(data.session);
