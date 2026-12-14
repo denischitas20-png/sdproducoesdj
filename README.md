@@ -24,3 +24,7 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Contact form email
+
+The homepage contact form uses the `contact-email` Supabase Edge Function and Resend. Deploy the function from `supabase/functions/contact-email` and add `RESEND_API_KEY` to the Supabase/Lovable project secrets. Set `CONTACT_EMAIL_FROM` to a sender verified with Resend; `CONTACT_EMAIL_TO` is optional and defaults to `starafonsorp@gmail.com`. Never commit provider keys.
