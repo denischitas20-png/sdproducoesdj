@@ -147,6 +147,7 @@ let microphoneReverbNode = null;
 let microphoneReverbGainNode = null;
 let microphoneMuted = false;
 let microphoneMonitorEnabled = false;
+let microphoneStartingLive = false;
 let microphoneMeterFrame = 0;
 let microphoneLastVoiceAt = 0;
 let microphoneDucked = false;
@@ -730,9 +731,12 @@ function renderLiveState(live, djName = liveDjName) {
   $("#stageKicker").textContent = live ? `${liveDjName.toUpperCase()} · NO AR` : "RÁDIO PRONTA";
   const activeTrack = currentTrackState();
   const hasTrack = activeTrack.title && activeTrack.title !== "Nenhuma faixa";
+  const hasMicrophone = Boolean(microphoneStream && !microphoneMuted);
   $("#stageMessage").textContent = live
     ? hostingLive && !hasTrack
-      ? "Transmissão ativa sem música. Ative o microfone ou carregue uma faixa para enviar áudio."
+      ? hasMicrophone
+        ? "Transmissão ativa com microfone. Fale para enviar sua voz aos ouvintes."
+        : "Transmissão ativa sem música. Ative o microfone ou carregue uma faixa para enviar áudio."
       : "A transmissão WebRTC está ativa. Conectando o áudio da mesa…"
     : "Os DJs não estão a emitir neste momento. Consulta a programação e o histórico.";
   $("#streamPlatform").textContent = live ? "TRANSMISSÃO WEBRTC · DJ LIGADO" : "SEM TRANSMISSÃO · RÁDIO EM PAUSA";
@@ -842,7 +846,7 @@ function updateLiveListenerControls() {
   button.setAttribute("aria-pressed", String(available && !media.paused));
   volume.disabled = !available;
   status.textContent = available
-    ? media.paused ? "Conexão ao vivo. Toca para ouvir." : "Ouvindo a transmissão em tempo real por WebRTC."
+    ? media.paused ? "Conexão ao vivo. Toque para ouvir." : "Você está ouvindo a transmissão em tempo real."
     : djLive ? "Estabelecendo conexão com o áudio da mesa DJ…" : "A transmissão está indisponível neste momento.";
 }
 
@@ -943,6 +947,7 @@ async function updateRoomPresence() {
     peer_id: localPeerId,
     role: hostingLive ? "dj" : "viewer",
     live: hostingLive,
+    dj_name: hostingLive ? getActiveDjName() : null,
     user_id: currentUser && currentUser.id || null,
     playlist_owner_id: hostingLive ? selectedPlaylistOwnerId : null,
     display_name: currentProfile && currentProfile.display_name || fallbackName,
@@ -1214,6 +1219,7 @@ function updateMicrophoneMeter(level = 0, voiceDetected = false) {
 function updateMicrophoneState() {
   const isEnabled = Boolean(microphoneStream);
   const isMonitorEnabled = isEnabled && microphoneMonitorEnabled;
+  $("#microphoneButton").disabled = microphoneStartingLive;
   $("#microphoneButton").setAttribute("aria-pressed", String(isEnabled));
   $("#microphoneButtonLabel").textContent = isEnabled ? "MIC ON" : "MIC OFF";
   $("#microphoneButton").classList.toggle("is-active", isEnabled);
@@ -1233,7 +1239,7 @@ function updateMicrophoneState() {
   setMessage(
     $("#microphoneStatus"),
     isEnabled
-      ? `${hostingLive ? "Microfone ativo na transmissão." : "Microfone ativo; entre ao vivo para transmitir a sua voz."}${microphoneMuted ? " Microfone em mute." : isMonitorEnabled ? " Retorno local ligado; use fones." : " Para se ouvir, ative o retorno local."}`
+      ? `${hostingLive ? "Microfone ativo na transmissão." : microphoneStartingLive ? "Microfone ativo; iniciando a transmissão…" : "Microfone ativo; entre ao vivo para transmitir a sua voz."}${microphoneMuted ? " Microfone em mute." : isMonitorEnabled ? " Retorno local ligado; use fones." : " Para se ouvir, ative o retorno local."}`
       : "O microfone está desligado.",
     isEnabled ? "success" : null
   );
@@ -1312,7 +1318,11 @@ async function toggleMicrophone() {
     return;
   }
   if (djLive && !hostingLive) {
-    throw new Error("Só o DJ que iniciou a live pode falar ao microfone.");
+    throw new Error(`A live está com ${liveDjName}. Você poderá ativar o microfone quando essa transmissão terminar.`);
+  }
+  const startsLive = !hostingLive;
+  if (startsLive && !roomChannelReady) {
+    throw new Error("A sala ainda está conectando. Tente ativar o microfone novamente quando a conexão estiver pronta.");
   }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     throw new Error("O microfone precisa de HTTPS ou localhost e de permissão no navegador.");
@@ -1392,6 +1402,19 @@ async function toggleMicrophone() {
   track.addEventListener("ended", stopMicrophone, { once: true });
   updateMicrophoneState();
   monitorMicrophoneActivity();
+  if (startsLive) {
+    microphoneStartingLive = true;
+    updateMicrophoneState();
+    try {
+      await startDjLive();
+    } catch (error) {
+      if (!hostingLive) stopMicrophone();
+      throw error;
+    } finally {
+      microphoneStartingLive = false;
+      updateMicrophoneState();
+    }
+  }
 }
 
 async function toggleDeckFilter(deckName) {
@@ -1869,7 +1892,7 @@ async function handleRoomSignal(payload) {
 }
 
 async function startDjLive() {
-  if (!requireRemoteAdmin()) return;
+  if (!requireRemoteAdmin()) throw new Error("Somente uma conta DJ autorizada pode iniciar a transmissão online.");
   if (djLive && !hostingLive) throw new Error("Já existe uma live ativa na sala.");
   if (!roomChannelReady) throw new Error("A sala ainda está a estabelecer conexão com o Supabase Realtime.");
   if (typeof RTCPeerConnection === "undefined") throw new Error("Este navegador não suporta WebRTC para transmitir a live.");
@@ -1895,10 +1918,11 @@ async function startDjLive() {
   updateMicrophoneState();
   renderLiveState(true, liveDjName);
   const trackState = currentTrackState();
+  const hasMicrophone = Boolean(microphoneStream && !microphoneMuted);
   renderNowPlaying(trackState.title, trackState.deck, trackState.playing, trackState.autoDj, trackState.djName, trackState.artworkUrl);
   logDeckPlayback(trackState.deck);
   $("#autoDjStatus").textContent = trackState.title === "Nenhuma faixa"
-    ? "Ao vivo sem música · ative o microfone ou inicie o Auto DJ"
+    ? hasMicrophone ? "Ao vivo com microfone" : "Ao vivo sem música · ative o microfone ou inicie o Auto DJ"
     : `Ao vivo: ${trackState.title}`;
   await updateRoomPresence();
   let signalingError = null;
@@ -1928,7 +1952,9 @@ async function startDjLive() {
     setMessage(
       roomNotice,
       trackState.title === "Nenhuma faixa"
-        ? "Você está ao vivo. A sala está pronta; ative o microfone ou comece uma faixa para enviar áudio."
+        ? hasMicrophone
+          ? "Você está ao vivo com o microfone. Fale para enviar sua voz aos ouvintes."
+          : "Você está ao vivo. A sala está pronta; ative o microfone ou comece uma faixa para enviar áudio."
         : "Você está ao vivo. A sala já pode receber espectadores.",
       "success"
     );
@@ -2784,6 +2810,8 @@ function subscribeToLiveRoom() {
       if (hostingLive) return;
       const host = members.find((member) => member.role === "dj" && member.live && member.peer_id);
       if (host) {
+        const hostDjName = typeof host.dj_name === "string" ? host.dj_name.trim() : "";
+        liveDjName = hostDjName || host.display_name || "DJ Dario";
         const previousPlaylistOwnerId = activeHostPlaylistOwnerId;
         activeHostPeerId = host.peer_id;
         activeHostUserId = host.user_id || null;
@@ -2806,8 +2834,8 @@ function subscribeToLiveRoom() {
         }
         if (!djLive) {
           djLive = true;
-          renderLiveState(true);
         }
+        renderLiveState(true, liveDjName);
         requestLiveConnection(host.peer_id).catch((error) => reportError(error, roomNotice, "Não foi possível conectar à live"));
       } else {
         wasRemovedFromLive = false;
@@ -4670,8 +4698,15 @@ async function playDeck(deckName, { fromAutoDj = false } = {}) {
 
 async function startAutoDj() {
   if (!playlist.length) throw new Error("Adicione músicas à playlist antes de iniciar o Auto DJ.");
-  if (djLive && (!hostingLive || !autoDj)) {
-    throw new Error("O Auto DJ só pode iniciar sem outro DJ ao vivo; interrompe a faixa atual primeiro.");
+  if (djLive && !hostingLive) {
+    throw new Error(`O ${liveDjName} já está ao vivo. O Auto DJ poderá iniciar quando essa transmissão terminar.`);
+  }
+  const manualDeckPlaying = Object.values(audioDecks).some(({ audio }) => !audio.paused && !audio.ended);
+  if (hostingLive && !autoDj && manualDeckPlaying) {
+    throw new Error("Pause a faixa atual antes de iniciar o Auto DJ.");
+  }
+  if (!hostingLive && !djLive && navigator.onLine && client && currentUser && isAdmin && roomChannelReady) {
+    await startDjLive();
   }
   await prepareAudioPlayback();
   cancelAnimationFrame(fadeFrame);
@@ -4687,7 +4722,9 @@ async function startAutoDj() {
   $("#autoDjButtonLabel").textContent = "Parar Auto DJ";
   $("#autoDjButton .auto-play-icon").hidden = true;
   $("#autoDjButton .auto-pause-icon").hidden = false;
-  $("#autoDjStatus").textContent = `Localmente: ${firstTrack.title} · entre ao vivo para transmitir`;
+  $("#autoDjStatus").textContent = hostingLive
+    ? `Ao vivo: ${firstTrack.title}`
+    : `Localmente: ${firstTrack.title} · entre ao vivo para transmitir`;
   logDeckPlayback(currentDeck, firstTrack);
 }
 
@@ -5862,6 +5899,7 @@ activeDjSelect.addEventListener("change", () => {
   if (hostingLive) {
     liveDjName = djName;
     renderLiveState(true, djName);
+    updateRoomPresence().catch((error) => reportError(error, roomNotice, "Não foi possível atualizar o nome do DJ ao vivo"));
     const trackState = currentTrackState();
     renderNowPlaying(trackState.title, trackState.deck, trackState.playing, trackState.autoDj, djName, trackState.artworkUrl);
     sendRoomSignal({
