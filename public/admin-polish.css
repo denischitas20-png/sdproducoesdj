@@ -638,33 +638,46 @@
   bottom: 78px;
   left: 0;
   z-index: 40;
-  width: min(340px, calc(100vw - 64px));
-  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(390px, calc(100vw - 48px));
+  height: min(470px, 70vh);
+  padding: 9px;
   border: 1px solid var(--admin-border-accent);
   border-radius: 13px;
   background: #191512;
   box-shadow: 0 20px 55px rgba(0, 0, 0, .55);
 }
 
-.dj-emoji-grid {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  gap: 5px;
+.dj-emoji-panel[hidden] { display: none; }
+.dj-emoji-panel emoji-picker {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  --background: #191512;
+  --border-color: rgba(255,255,255,.1);
+  --border-radius: 8px;
+  --button-hover-background: rgba(255,122,26,.14);
+  --emoji-size: 24px;
 }
 
-.dj-emoji-grid button {
-  aspect-ratio: 1;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  background: transparent;
-  cursor: pointer;
-  font-size: 21px;
+.dj-emoji-help {
+  flex: 0 0 auto;
+  margin: 0;
+  color: #b7aaa0;
+  font-size: 10px;
+  line-height: 1.45;
 }
 
-.dj-emoji-grid button:hover {
-  border-color: var(--admin-border-accent);
-  background: rgba(255, 122, 26, .1);
+.dj-emoji-help kbd {
+  padding: 1px 4px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 4px;
+  background: rgba(255,255,255,.06);
+  color: #e4e6e5;
+  font: inherit;
 }
 
 .dj-attachment-preview {
@@ -759,7 +772,6 @@
   .dj-chat-tool { width: 42px; height: 42px; }
   .dj-chat-input { grid-column: 1 / -1; grid-row: 1; }
   .dj-chat-send { grid-column: 1 / -1; }
-  .dj-emoji-grid { grid-template-columns: repeat(7, 1fr); }
 }
 
 @media (prefers-reduced-motion: no-such) {

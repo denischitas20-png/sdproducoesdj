@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="live.css">
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="admin-polish.css">
+  <script type="module" src="https://cdn.jsdelivr.net/npm/emoji-picker-element@^1/index.js"></script>
 </head>
 <body class="live-page">
   <div class="noise" aria-hidden="true"></div>
@@ -153,15 +154,16 @@
           <div class="chat-composer">
             <div class="chat-form-row">
               <label class="sr-only" for="chatInput">A sua mensagem</label>
-              <button class="emoji-toggle" id="emojiToggle" type="button" aria-label="Mostrar como inserir emojis do dispositivo" aria-expanded="false" aria-controls="emojiHint" disabled>
+              <button class="emoji-toggle" id="emojiToggle" type="button" aria-label="Abrir seletor de emojis" aria-expanded="false" aria-controls="emojiPanel" disabled>
                 <svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.2 2 3.5 2 3.5-2 3.5-2M9 9h.01M15 9h.01"/></svg>
               </button>
               <input id="chatInput" type="text" maxlength="500" placeholder="Entre com Google para conversar…" autocomplete="off" disabled>
               <button class="button button-primary chat-submit" type="submit" disabled>Enviar</button>
             </div>
-            <p class="emoji-picker-hint" id="emojiHint" role="status" aria-live="polite" hidden>
-              Emojis nativos: Windows <kbd>Win</kbd> + <kbd>.</kbd>, Mac <kbd>Control</kbd> + <kbd>Command</kbd> + <kbd>Espaço</kbd> ou use o teclado emoji do celular.
-            </p>
+            <div class="emoji-picker-panel" id="emojiPanel" hidden>
+              <emoji-picker id="liveEmojiPicker" class="dark" locale="pt" aria-label="Escolha um emoji"></emoji-picker>
+              <p class="emoji-picker-hint">Se o seletor não carregar: no Windows use <kbd>Win</kbd> + <kbd>.</kbd>; no celular, o teclado de emojis.</p>
+            </div>
           </div>
         </form>
         <p class="chat-notice" id="chatNotice">Você pode ouvir sem iniciar sessão. Inicie sessão com Google para participar no chat.</p>
@@ -259,7 +261,8 @@
         <form class="dj-chat-form" id="djPrivateChatForm" novalidate>
           <div class="dj-attachment-preview" id="djAttachmentPreview" hidden></div>
           <div class="dj-emoji-panel" id="djEmojiPanel" hidden>
-            <div class="dj-emoji-grid" id="djEmojiGrid" aria-label="Escolher emoji"></div>
+            <emoji-picker id="djEmojiPicker" class="dark" locale="pt" aria-label="Escolha um emoji"></emoji-picker>
+            <p class="dj-emoji-help">Pesquise por nome ou escolha uma categoria. No Windows, também funciona <kbd>Win</kbd> + <kbd>.</kbd>.</p>
           </div>
           <div class="dj-chat-composer">
             <button class="dj-chat-tool" id="djEmojiButton" type="button" aria-label="Escolher emoji" aria-expanded="false" aria-controls="djEmojiPanel">😊</button>

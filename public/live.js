@@ -6,7 +6,8 @@ const chatInput = $("#chatInput");
 const chatMessages = $("#chatMessages");
 const chatNotice = $("#chatNotice");
 const emojiToggle = $("#emojiToggle");
-const emojiHint = $("#emojiHint");
+const emojiPanel = $("#emojiPanel");
+const liveEmojiPicker = $("#liveEmojiPicker");
 const accountName = $("#accountName");
 const accountAvatar = $("#accountAvatar");
 const googleLogin = $("#googleLogin");
@@ -288,7 +289,7 @@ function setAccount(session) {
     chatInput.disabled = true;
     chatForm.querySelector(".chat-submit").disabled = true;
     emojiToggle.disabled = true;
-    closeEmojiHint();
+    closeLiveEmojiPanel();
     chatInput.placeholder = "Entre com Google para conversar…";
     chatNotice.textContent = "Você pode ouvir sem iniciar sessão. Inicie sessão com Google para participar no chat.";
     updateSongRequestControls();
@@ -2119,8 +2120,8 @@ async function deleteChatMessage(messageId) {
   setAdminMessage("Mensagem apagada.", "success");
 }
 
-function closeEmojiHint() {
-  emojiHint.hidden = true;
+function closeLiveEmojiPanel() {
+  emojiPanel.hidden = true;
   emojiToggle.setAttribute("aria-expanded", "false");
 }
 
@@ -5630,17 +5631,27 @@ profileAvatarUrl.addEventListener("input", () => {
   profilePhotoFile.value = "";
   updateProfilePhotoPreview();
 });
+liveEmojiPicker.addEventListener("emoji-click", (event) => {
+  const emoji = event.detail && event.detail.unicode;
+  if (!emoji) return;
+  const start = chatInput.selectionStart ?? chatInput.value.length;
+  const end = chatInput.selectionEnd ?? start;
+  chatInput.setRangeText(emoji, start, end, "end");
+  chatInput.dispatchEvent(new Event("input", { bubbles: true }));
+  chatInput.focus({ preventScroll: true });
+  closeLiveEmojiPanel();
+});
 emojiToggle.addEventListener("click", () => {
-  const isOpening = emojiHint.hidden;
-  emojiHint.hidden = !isOpening;
+  const isOpening = emojiPanel.hidden;
+  emojiPanel.hidden = !isOpening;
   emojiToggle.setAttribute("aria-expanded", String(isOpening));
   if (isOpening) chatInput.focus({ preventScroll: true });
 });
 document.addEventListener("click", (event) => {
-  if (event.target instanceof Element && !event.target.closest(".chat-composer")) closeEmojiHint();
+  if (event.target instanceof Element && !event.target.closest(".chat-composer")) closeLiveEmojiPanel();
 });
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") closeEmojiHint();
+  if (event.key === "Escape") closeLiveEmojiPanel();
 });
 $("#startLiveButton").addEventListener("click", () => {
   startDjLive().catch((error) => reportError(error, roomNotice, "Não foi possível entrar ao vivo"));

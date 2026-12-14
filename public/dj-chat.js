@@ -5,7 +5,6 @@
   const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
   const MAX_AUDIO_BYTES = 10 * 1024 * 1024;
   const MAX_RECORDING_MS = 120000;
-  const emojis = ["😀", "😂", "😍", "😎", "🤩", "🥳", "😇", "🤝", "👍", "👏", "🙏", "💪", "🔥", "❤️", "🧡", "💯", "🎧", "🎵", "🎶", "🎤", "📻", "🪩", "✨", "🎉"];
   const $ = (selector) => document.querySelector(selector);
   const section = $("#adminChat");
   if (!section) return;
@@ -16,7 +15,7 @@
   const sendButton = $("#djPrivateChatSend");
   const emojiButton = $("#djEmojiButton");
   const emojiPanel = $("#djEmojiPanel");
-  const emojiGrid = $("#djEmojiGrid");
+  const emojiPicker = $("#djEmojiPicker");
   const photoButton = $("#djPhotoButton");
   const photoInput = $("#djPhotoInput");
   const voiceButton = $("#djVoiceButton");
@@ -532,22 +531,18 @@
     setConnection("Chat privado");
   }
 
-  emojis.forEach((emoji) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = emoji;
-    button.setAttribute("aria-label", `Inserir ${emoji}`);
-    button.addEventListener("click", () => {
-      const start = input.selectionStart ?? input.value.length;
-      const end = input.selectionEnd ?? start;
-      input.value = `${input.value.slice(0, start)}${emoji}${input.value.slice(end)}`;
-      input.focus();
-      input.setSelectionRange(start + emoji.length, start + emoji.length);
-    });
-    emojiGrid.append(button);
-  });
-
   form.addEventListener("submit", sendMessage);
+  emojiPicker.addEventListener("emoji-click", (event) => {
+    const emoji = event.detail && event.detail.unicode;
+    if (!emoji) return;
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? start;
+    input.setRangeText(emoji, start, end, "end");
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.focus({ preventScroll: true });
+    emojiPanel.hidden = true;
+    emojiButton.setAttribute("aria-expanded", "false");
+  });
   emojiButton.addEventListener("click", () => {
     const opening = emojiPanel.hidden;
     emojiPanel.hidden = !opening;
