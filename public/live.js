@@ -2175,7 +2175,8 @@ async function checkAdmin() {
     });
     await updateRoomPresence();
     if (identityNotice) setAdminMessage(identityNotice, "error");
-    if (window.location.hash === "#painel") {
+    if (window.location.hash === "#painel" && !window.__painelScrolled) {
+      window.__painelScrolled = true;
       requestAnimationFrame(() => adminPanel.scrollIntoView({ behavior: "smooth", block: "start" }));
     }
   } else {
