@@ -1,4 +1,4 @@
-const CACHE_NAME = "dario-slash-live-v50";
+const CACHE_NAME = "dario-slash-live-v52";
 const APP_ASSETS = [
   "./",
   "./index.html",
@@ -7,6 +7,9 @@ const APP_ASSETS = [
   "./admin.js",
   "./style.css",
   "./live.css",
+  "./theme.css",
+  "./admin-polish.css",
+  "./theme.js",
   "./script.js",
   "./notifications.js",
   "./site-navigation.js",
@@ -16,7 +19,9 @@ const APP_ASSETS = [
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_ASSETS)));
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(
+    APP_ASSETS.map((asset) => new Request(asset, { cache: "reload" }))
+  )));
   self.skipWaiting();
 });
 
@@ -34,7 +39,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
 
   event.respondWith(
-    fetch(request).then((response) => {
+    fetch(new Request(request, { cache: "no-cache" })).then((response) => {
       if (response.ok) {
         const copy = response.clone();
         caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
