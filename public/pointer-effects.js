@@ -25,7 +25,7 @@ if (pointerSpotlight && finePointer.matches && !prefersReducedMotion.matches) {
 }
 
 const revealElements = document.querySelectorAll(
-  ".home-page .about, .home-page .shows, .home-page .music, .home-page .contact, .home-page .show, .home-page .music-card, .live-page .live-grid > :not([hidden]), .live-page .profile-card, .live-page .admin-card, .live-page .admin-login-card"
+  ".home-page .about, .home-page .shows, .home-page .music, .home-page .contact, .home-page .show, .home-page .music-card, .live-page .live-grid > :not([hidden]), .live-page .profile-card, .live-page .admin-login-card"
 );
 
 if (prefersReducedMotion.matches || !("IntersectionObserver" in window)) {

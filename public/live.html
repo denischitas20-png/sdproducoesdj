@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="live.css">
   <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="admin-polish.css">
 </head>
 <body class="live-page">
   <div class="noise" aria-hidden="true"></div>
@@ -47,7 +48,7 @@
       <div>
         <p class="section-number">RÁDIO ONLINE · DJ DARIO &amp; DJ SLASH</p>
         <h1>RÁDIO <span>DJ</span></h1>
-        <p class="live-intro-copy">Clique para ouvir sem conta; a rádio não pede acesso ao seu microfone nem à sua câmera.</p>
+        <p class="live-intro-copy">Venha entrar na nossa rádio e ouvir nossas músicas, novidades e notícias.</p>
       </div>
       <div class="account-box">
         <div class="account-summary" id="accountSummary">
@@ -235,105 +236,67 @@
       </div>
       <p class="admin-description">Controle a transmissão, o microfone, a biblioteca e a mesa. A música da mesa é transmitida para quem está ouvindo.</p>
 
-      <section class="audience-section" aria-labelledby="audienceHeading">
-        <div class="subsection-heading">
+      <nav class="admin-quick-nav" aria-label="Atalhos do painel dos DJs">
+        <a href="#adminChat">Chat da equipe</a>
+        <a href="#adminBroadcast">Transmissão</a>
+        <a href="#adminMixer">Mesa DJ</a>
+        <a href="#adminLibrary">Músicas</a>
+        <a href="#adminAudience">Público</a>
+        <a href="#adminRequests">Pedidos</a>
+        <a href="#adminAdmins">Contas DJ</a>
+      </nav>
+
+      <section class="dj-private-chat" id="adminChat" aria-labelledby="djPrivateChatHeading" hidden>
+        <div class="dj-chat-heading">
           <div>
-            <p class="section-number">SALA AO VIVO</p>
-            <h3 id="audienceHeading">Espectadores ligados</h3>
+            <p class="section-number">SOMENTE DJs AUTORIZADOS</p>
+            <h3 id="djPrivateChatHeading">Chat privado da equipe</h3>
+            <p>Conversa em tempo real com histórico, emojis, fotos e mensagens de voz.</p>
           </div>
-          <span class="audience-total"><strong id="audienceCount">0</strong> conectados à sala</span>
+          <span class="dj-chat-connection" id="djChatConnection" role="status">Chat privado</span>
         </div>
-        <ul class="audience-list" id="audienceList" aria-live="polite">
-          <li class="audience-empty">Aguardando espectadores.</li>
-        </ul>
-        <p class="audience-privacy-note">Cada conta ligada é contada uma vez, mesmo com várias abas; os visitantes sem sessão são agrupados por navegador. Este número mede conexões à sala, não confirma que o áudio esteja tocando.</p>
-        <form class="moderation-form" id="audienceBanForm" novalidate hidden>
-          <strong id="banTargetName">Bloquear conta</strong>
-          <input id="banTargetUserId" type="hidden">
-          <label for="banReason">Motivo do bloqueio</label>
-          <textarea id="banReason" rows="2" maxlength="500" required placeholder="Descreva o motivo (até 500 caracteres)"></textarea>
-          <label for="banDuration">Duração</label>
-          <select id="banDuration">
-            <option value="24_hours">24 horas</option>
-            <option value="1_hour">1 hora</option>
-            <option value="7_days">7 dias</option>
-            <option value="permanent">Permanente</option>
-          </select>
-          <div class="moderation-actions">
-            <button class="button button-primary" id="confirmBanButton" type="submit">Bloquear conta</button>
-            <button class="button button-ghost" id="cancelBanButton" type="button">Cancelar</button>
+        <ol class="dj-chat-messages" id="djPrivateChatMessages" aria-live="polite" aria-label="Mensagens privadas dos DJs"></ol>
+        <form class="dj-chat-form" id="djPrivateChatForm" novalidate>
+          <div class="dj-attachment-preview" id="djAttachmentPreview" hidden></div>
+          <div class="dj-emoji-panel" id="djEmojiPanel" hidden>
+            <div class="dj-emoji-grid" id="djEmojiGrid" aria-label="Escolher emoji"></div>
+          </div>
+          <div class="dj-chat-composer">
+            <button class="dj-chat-tool" id="djEmojiButton" type="button" aria-label="Escolher emoji" aria-expanded="false" aria-controls="djEmojiPanel">😊</button>
+            <button class="dj-chat-tool" id="djPhotoButton" type="button" aria-label="Escolher foto">📷</button>
+            <button class="dj-chat-tool" id="djVoiceButton" type="button" aria-label="Gravar mensagem de voz">🎙️</button>
+            <input id="djPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+            <label class="sr-only" for="djPrivateChatInput">Mensagem privada para os DJs</label>
+            <input class="dj-chat-input" id="djPrivateChatInput" type="text" maxlength="1000" placeholder="Escreva para os DJs…" autocomplete="off">
+            <button class="button button-primary dj-chat-send" id="djPrivateChatSend" type="submit">Enviar</button>
+            <p class="dj-chat-voice-status" id="djVoiceStatus">Toque no microfone para gravar uma mensagem de voz.</p>
           </div>
         </form>
-        <section class="active-bans-section" aria-labelledby="activeBansHeading">
-          <h4 id="activeBansHeading">Contas bloqueadas</h4>
-          <ul class="admin-list" id="activeBansList"></ul>
-        </section>
-        <p class="audience-privacy-note">Os bloqueios estão associados à conta Google e aplicam-se ao chat. Não identificam o dispositivo nem impedem o uso de outra conta ou uma visita sem sessão.</p>
+        <p class="dj-chat-notice" id="djChatNotice" role="status"></p>
       </section>
 
-      <section class="admin-tools-section" aria-labelledby="activityHeading">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      <section class="admin-tools-section" id="adminBroadcast" aria-labelledby="broadcastSettingsHeading">
         <div class="subsection-heading">
-          <div><p class="section-number">ÚLTIMOS 7 DIAS</p><h3 id="activityHeading">Atividade</h3></div>
-          <button class="button button-ghost admin-refresh-button" id="refreshActivityButton" type="button">Atualizar</button>
+          <div><p class="section-number">CONFIGURAÇÃO</p><h3 id="broadcastSettingsHeading">Transmissão e identidade</h3></div>
         </div>
-        <div class="admin-stats">
-          <article class="admin-stat"><span>Conexões à sala</span><strong id="statAudience">0</strong></article>
-          <article class="admin-stat"><span>Mensagens no chat</span><strong id="statMessages">0</strong></article>
-          <article class="admin-stat"><span>Faixas tocadas</span><strong id="statTracks">0</strong></article>
-        </div>
-        <div class="activity-chart" id="activityChart" aria-label="Gráfico diário de mensagens e faixas tocadas"></div>
-        <div class="activity-legend"><span><i class="message-legend"></i>Mensagens</span><span><i class="track-legend"></i>Faixas tocadas</span></div>
-        <p class="audience-privacy-note">O gráfico histórico usa mensagens e reproduções registadas; não estima visitantes de dias anteriores à ativação da presença.</p>
-      </section>
-
-      <section class="admin-tools-section" aria-labelledby="djAdminsHeading">
-        <div class="subsection-heading">
-          <div><p class="section-number">ACESSO RESTRITO</p><h3 id="djAdminsHeading">Contas DJ autorizadas</h3></div>
-        </div>
-        <form class="admin-account-form" id="djAdminForm" novalidate>
-          <label for="djAdminEmail">E-mail da conta já criada no Supabase</label>
-          <input id="djAdminEmail" type="email" maxlength="254" autocomplete="email" required placeholder="dj@exemplo.com">
-          <label for="djAdminUsername">Usuário DJ para iniciar sessão</label>
-          <input id="djAdminUsername" type="text" maxlength="32" required placeholder="dj_novo">
-          <button class="button button-primary" type="submit">Autorizar DJ</button>
-        </form>
-        <ul class="admin-list" id="djAdminList"></ul>
-        <p class="audience-privacy-note">A conta de autenticação precisa existir no Supabase. Esta opção só autoriza e revoga o acesso ao painel.</p>
-      </section>
-
-      <section class="admin-tools-section" aria-labelledby="scheduleHeading">
-        <div class="subsection-heading">
-          <div><p class="section-number">PROGRAMAÇÃO</p><h3 id="scheduleHeading">Horários dos DJs</h3></div>
-        </div>
-        <form class="admin-account-form" id="djScheduleForm" novalidate>
-          <label>Programa<input id="scheduleShowTitle" type="text" maxlength="100" placeholder="Ex.: Noite House" required></label>
-          <div class="custom-select-field">
-            <label for="scheduleDj">DJ</label>
-            <select id="scheduleDj"><option>DJ Dario</option><option>DJ Slash</option></select>
-          </div>
-          <div class="custom-select-field">
-            <label for="scheduleWeekday">Dia da semana</label>
-            <select id="scheduleWeekday">
-              <option value="1">Segunda-feira</option><option value="2">Terça-feira</option>
-              <option value="3">Quarta-feira</option><option value="4">Quinta-feira</option>
-              <option value="5">Sexta-feira</option><option value="6">Sábado</option>
-              <option value="0">Domingo</option>
-            </select>
-          </div>
-          <label>Começa<input id="scheduleStart" type="time" required></label>
-          <label>Termina<input id="scheduleEnd" type="time" required></label>
-          <button class="button button-primary" type="submit">Salvar horário</button>
-        </form>
-        <ul class="admin-list" id="adminScheduleList"></ul>
-      </section>
-
-      <section class="admin-tools-section" aria-labelledby="requestsHeading">
-        <div class="subsection-heading">
-          <div><p class="section-number">ESPECTADORES</p><h3 id="requestsHeading">Pedidos musicais</h3></div>
-        </div>
-        <ul class="admin-list" id="adminSongRequests"></ul>
-      </section>
-
       <form class="settings-form" id="liveSettingsForm" novalidate>
         <label>
           Nome da live
@@ -352,8 +315,24 @@
           <option value="DJ Slash">DJ Slash</option>
         </select>
       </label>
+      </section>
 
-      <div class="mixer">
+      <section class="admin-tools-section" id="adminActivity" aria-labelledby="activityHeading">
+        <div class="subsection-heading">
+          <div><p class="section-number">ÚLTIMOS 7 DIAS</p><h3 id="activityHeading">Atividade</h3></div>
+          <button class="button button-ghost admin-refresh-button" id="refreshActivityButton" type="button">Atualizar</button>
+        </div>
+        <div class="admin-stats">
+          <article class="admin-stat"><span>Conexões à sala</span><strong id="statAudience">0</strong></article>
+          <article class="admin-stat"><span>Mensagens no chat</span><strong id="statMessages">0</strong></article>
+          <article class="admin-stat"><span>Faixas tocadas</span><strong id="statTracks">0</strong></article>
+        </div>
+        <div class="activity-chart" id="activityChart" aria-label="Gráfico diário de mensagens e faixas tocadas"></div>
+        <div class="activity-legend"><span><i class="message-legend"></i>Mensagens</span><span><i class="track-legend"></i>Faixas tocadas</span></div>
+        <p class="audience-privacy-note">O gráfico histórico usa mensagens e reproduções registadas; não estima visitantes de dias anteriores à ativação da presença.</p>
+      </section>
+
+      <div class="mixer" id="adminMixer">
         <div class="mixer-heading">
           <div>
             <p class="section-number">MIXER LOCAL</p>
@@ -645,7 +624,7 @@
         </section>
       </div>
 
-      <div class="library-grid">
+      <div class="library-grid" id="adminLibrary">
         <section class="library-section">
           <div class="subsection-heading">
             <div><p class="section-number">ARQUIVOS</p><h3>Biblioteca musical</h3></div>
@@ -698,12 +677,97 @@
         </section>
       </div>
 
-      <section class="history-section">
+      <section class="audience-section" id="adminAudience" aria-labelledby="audienceHeading">
+        <div class="subsection-heading">
+          <div>
+            <p class="section-number">SALA AO VIVO</p>
+            <h3 id="audienceHeading">Espectadores ligados</h3>
+          </div>
+          <span class="audience-total"><strong id="audienceCount">0</strong> conectados à sala</span>
+        </div>
+        <ul class="audience-list" id="audienceList" aria-live="polite">
+          <li class="audience-empty">Aguardando espectadores.</li>
+        </ul>
+        <p class="audience-privacy-note">Cada conta ligada é contada uma vez, mesmo com várias abas; os visitantes sem sessão são agrupados por navegador. Este número mede conexões à sala, não confirma que o áudio esteja tocando.</p>
+        <form class="moderation-form" id="audienceBanForm" novalidate hidden>
+          <strong id="banTargetName">Bloquear conta</strong>
+          <input id="banTargetUserId" type="hidden">
+          <label for="banReason">Motivo do bloqueio</label>
+          <textarea id="banReason" rows="2" maxlength="500" required placeholder="Descreva o motivo (até 500 caracteres)"></textarea>
+          <label for="banDuration">Duração</label>
+          <select id="banDuration">
+            <option value="24_hours">24 horas</option>
+            <option value="1_hour">1 hora</option>
+            <option value="7_days">7 dias</option>
+            <option value="permanent">Permanente</option>
+          </select>
+          <div class="moderation-actions">
+            <button class="button button-primary" id="confirmBanButton" type="submit">Bloquear conta</button>
+            <button class="button button-ghost" id="cancelBanButton" type="button">Cancelar</button>
+          </div>
+        </form>
+        <section class="active-bans-section" aria-labelledby="activeBansHeading">
+          <h4 id="activeBansHeading">Contas bloqueadas</h4>
+          <ul class="admin-list" id="activeBansList"></ul>
+        </section>
+        <p class="audience-privacy-note">Os bloqueios estão associados à conta Google e aplicam-se ao chat. Não identificam o dispositivo nem impedem o uso de outra conta ou uma visita sem sessão.</p>
+      </section>
+
+      <section class="admin-tools-section" id="adminRequests" aria-labelledby="requestsHeading">
+        <div class="subsection-heading">
+          <div><p class="section-number">ESPECTADORES</p><h3 id="requestsHeading">Pedidos musicais</h3></div>
+        </div>
+        <ul class="admin-list" id="adminSongRequests"></ul>
+      </section>
+
+      <section class="admin-tools-section" id="adminSchedule" aria-labelledby="scheduleHeading">
+        <div class="subsection-heading">
+          <div><p class="section-number">PROGRAMAÇÃO</p><h3 id="scheduleHeading">Horários dos DJs</h3></div>
+        </div>
+        <form class="admin-account-form" id="djScheduleForm" novalidate>
+          <label>Programa<input id="scheduleShowTitle" type="text" maxlength="100" placeholder="Ex.: Noite House" required></label>
+          <div class="custom-select-field">
+            <label for="scheduleDj">DJ</label>
+            <select id="scheduleDj"><option>DJ Dario</option><option>DJ Slash</option></select>
+          </div>
+          <div class="custom-select-field">
+            <label for="scheduleWeekday">Dia da semana</label>
+            <select id="scheduleWeekday">
+              <option value="1">Segunda-feira</option><option value="2">Terça-feira</option>
+              <option value="3">Quarta-feira</option><option value="4">Quinta-feira</option>
+              <option value="5">Sexta-feira</option><option value="6">Sábado</option>
+              <option value="0">Domingo</option>
+            </select>
+          </div>
+          <label>Começa<input id="scheduleStart" type="time" required></label>
+          <label>Termina<input id="scheduleEnd" type="time" required></label>
+          <button class="button button-primary" type="submit">Salvar horário</button>
+        </form>
+        <ul class="admin-list" id="adminScheduleList"></ul>
+      </section>
+
+      <section class="admin-tools-section" id="adminAdmins" aria-labelledby="djAdminsHeading">
+        <div class="subsection-heading">
+          <div><p class="section-number">ACESSO RESTRITO</p><h3 id="djAdminsHeading">Contas DJ autorizadas</h3></div>
+        </div>
+        <form class="admin-account-form" id="djAdminForm" novalidate>
+          <label for="djAdminEmail">E-mail da conta já criada no Supabase</label>
+          <input id="djAdminEmail" type="email" maxlength="254" autocomplete="email" required placeholder="dj@exemplo.com">
+          <label for="djAdminUsername">Usuário DJ para iniciar sessão</label>
+          <input id="djAdminUsername" type="text" maxlength="32" required placeholder="dj_novo">
+          <button class="button button-primary" type="submit">Autorizar DJ</button>
+        </form>
+        <ul class="admin-list" id="djAdminList"></ul>
+        <p class="audience-privacy-note">A conta de autenticação precisa existir no Supabase. Esta opção só autoriza e revoga o acesso ao painel.</p>
+      </section>
+
+      <section class="history-section" id="adminHistorySection">
         <div class="subsection-heading">
           <div><p class="section-number">REGISTROS</p><h3>Histórico administrativo</h3></div>
         </div>
         <ol class="history-list" id="adminHistory"></ol>
       </section>
+
       <p class="form-message admin-notice" id="adminNotice" role="status"></p>
     </section>
   </main>
@@ -729,6 +793,7 @@
   <script src="site-navigation.js"></script>
   <script src="pointer-effects.js"></script>
   <script src="notifications.js"></script>
+  <script src="dj-chat.js"></script>
   <script src="live.js"></script>
 </body>
 </html>

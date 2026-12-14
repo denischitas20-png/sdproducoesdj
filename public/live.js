@@ -2164,6 +2164,7 @@ async function checkAdmin() {
     adminPanel.hidden = false;
     setRemoteFormsDisabled(!navigator.onLine);
     await Promise.all([
+      window.DjPrivateChat?.mount(client, currentUser, currentProfile),
       loadAdminData(),
       loadAdminHistory(),
       loadAdminActivity(),
@@ -2180,6 +2181,7 @@ async function checkAdmin() {
       requestAnimationFrame(() => adminPanel.scrollIntoView({ behavior: "smooth", block: "start" }));
     }
   } else {
+    await window.DjPrivateChat?.unmount();
     adminPanel.hidden = true;
     stopMicrophone();
     setAdminMessage("Esta conta pode participar do chat, mas não tem acesso administrativo.");
@@ -2194,6 +2196,7 @@ async function handleSession(session) {
   isAdmin = false;
   if (!session) {
     stopMicrophone();
+    await window.DjPrivateChat?.unmount();
     activeDjSelect.disabled = false;
     adminPanel.hidden = true;
     $("#djLiveControls").hidden = true;
@@ -2272,6 +2275,7 @@ async function signOut() {
   currentUser = null;
   currentProfile = null;
   isAdmin = false;
+  await window.DjPrivateChat?.unmount();
   adminPanel.hidden = true;
   $("#djLiveControls").hidden = true;
   setAccount(null);
