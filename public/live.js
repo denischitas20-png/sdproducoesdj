@@ -108,6 +108,8 @@ let djEffectsGainNode = null;
 let djEffectsEnabled = true;
 let masterAnalyser = null;
 let masterMeterSamples = null;
+let lastMixerMeterUpdate = 0;
+const mixerMeterInterval = 1000 / 30;
 let deckAnalyserNodes = {};
 let deckAnalyserSamples = {};
 let deckAudioNodes = {};
@@ -172,6 +174,10 @@ function setAdminMessage(message, kind) {
 
 function getActiveDjName() {
   return activeDjSelect.value || "DJ Dario";
+}
+
+function getAudiencePresenceKey(user = currentUser) {
+  return user && !user.is_anonymous ? user.id : guestPresenceKey;
 }
 
 function setProfileMessage(message, kind) {
@@ -1386,8 +1392,13 @@ function updateDeckFilterFrequency(deckName) {
   }
 }
 
-function updateMixerMeter() {
+function updateMixerMeter(timestamp) {
   if (!masterAnalyser || !masterMeterSamples) return;
+  if (timestamp - lastMixerMeterUpdate < mixerMeterInterval) {
+    requestAnimationFrame(updateMixerMeter);
+    return;
+  }
+  lastMixerMeterUpdate = timestamp;
   masterAnalyser.getByteTimeDomainData(masterMeterSamples);
   let sum = 0;
   for (const sample of masterMeterSamples) {
@@ -1404,8 +1415,9 @@ function updateMixerMeter() {
   $("#mixerOutputLevel").textContent = level < .001
     ? "-INF dB"
     : `${Math.max(-60, 20 * Math.log10(level)).toFixed(0)} dB`;
-  drawDeckWaveform("A");
-  drawDeckWaveform("B");
+  Object.entries(audioDecks).forEach(([deckName, deck]) => {
+    if (!deck.audio.paused && !deck.audio.ended) drawDeckWaveform(deckName);
+  });
   requestAnimationFrame(updateMixerMeter);
 }
 
@@ -1592,7 +1604,10 @@ async function createHostPeer(viewerId) {
   });
   const peer = { connection, pendingCandidates: [] };
   hostPeers.set(viewerId, peer);
-  mixDestination.stream.getAudioTracks().forEach((track) => connection.addTrack(track, mixDestination.stream));
+  mixDestination.stream.getAudioTracks().forEach((track) => {
+    if ("contentHint" in track) track.contentHint = "music";
+    connection.addTrack(track, mixDestination.stream);
+  });
   connection.onicecandidate = (event) => {
     if (event.candidate) {
       sendRoomSignal({
@@ -1742,6 +1757,7 @@ async function handleRoomSignal(payload) {
       viewerPeer = { connection, pendingCandidates: [] };
       remoteStream = new MediaStream();
       connection.ontrack = (event) => {
+        if ("playoutDelayHint" in event.receiver) event.receiver.playoutDelayHint = .15;
         const incomingTracks = event.streams[0] ? event.streams[0].getTracks() : [event.track];
         incomingTracks.forEach((track) => {
           if (!remoteStream.getTracks().some((existing) => existing.id === track.id)) remoteStream.addTrack(track);
@@ -2547,14 +2563,28 @@ function subscribeToChanges() {
 }
 
 function renderAudience(state) {
-  const groups = Object.entries(state);
-  const viewers = groups
-    .map(([key, group]) => ({
-      key,
-      member: group.filter((entry) => entry.role !== "dj" && !entry.is_admin)
-        .sort((first, second) => new Date(second.joined_at) - new Date(first.joined_at))[0]
-    }))
-    .filter((entry) => entry.member);
+  const viewersByIdentity = new Map();
+  Object.entries(state).forEach(([key, group]) => {
+    const member = group
+      .filter((entry) => entry.role !== "dj" && !entry.is_admin)
+      .sort((first, second) => new Date(second.joined_at) - new Date(first.joined_at))[0];
+    if (!member) return;
+
+    const identity = member.is_authenticated && member.user_id
+      ? `account:${member.user_id}`
+      : `guest:${key}`;
+    const existing = viewersByIdentity.get(identity);
+    if (!existing) {
+      viewersByIdentity.set(identity, { keys: [key], member });
+      return;
+    }
+
+    existing.keys.push(key);
+    if (new Date(member.joined_at) > new Date(existing.member.joined_at)) {
+      existing.member = member;
+    }
+  });
+  const viewers = [...viewersByIdentity.values()];
   $("#viewerCount").textContent = String(viewers.length);
   $("#audienceCount").textContent = String(viewers.length);
   $("#statAudience").textContent = String(viewers.length);
@@ -2568,7 +2598,7 @@ function renderAudience(state) {
     return;
   }
 
-  audienceList.replaceChildren(...viewers.map(({ key, member }) => {
+  audienceList.replaceChildren(...viewers.map(({ keys, member }) => {
     const item = document.createElement("li");
     item.className = "audience-member";
     const avatar = document.createElement("span");
@@ -2583,7 +2613,7 @@ function renderAudience(state) {
     label.textContent = name;
     const kind = document.createElement("span");
     kind.className = "audience-member-type";
-    kind.textContent = blockedAudienceKeys.has(key)
+    kind.textContent = keys.some((presenceKey) => blockedAudienceKeys.has(presenceKey))
       ? "Retirado desta transmissão"
       : member.is_authenticated && bannedUserIds.has(member.user_id)
         ? "Conta bloqueada"
@@ -2606,7 +2636,7 @@ function renderAudience(state) {
       if (hostingLive) {
         const removeButton = document.createElement("button");
         removeButton.type = "button";
-        removeButton.dataset.removeAudience = key;
+        removeButton.dataset.removeAudience = keys.join("|");
         removeButton.textContent = "Remover";
         removeButton.setAttribute("aria-label", `Remover ${name} desta transmissão`);
         actions.append(removeButton);
@@ -2626,22 +2656,36 @@ function getPresenceKeyForPeer(peerId) {
 
 function kickAudienceKey(key, report = true) {
   if (!key || !liveRoomChannel) return;
-  blockedAudienceKeys.add(key);
-  const members = liveRoomChannel.presenceState()[key] || [];
-  members.forEach((member) => {
-    if (!member.peer_id) return;
-    const peer = hostPeers.get(member.peer_id);
-    if (peer) {
-      peer.connection.close();
-      hostPeers.delete(member.peer_id);
-    }
-    if (hostingLive) {
-      sendRoomSignal({
-        type: "remove-viewer",
-        from: localPeerId,
-        to: member.peer_id
-      }).catch((error) => reportError(error, adminNotice, "Não foi possível remover o espectador"));
-    }
+  const state = liveRoomChannel.presenceState();
+  const keys = new Set(String(key).split("|").filter(Boolean));
+  const selectedMembers = [...keys].flatMap((presenceKey) => state[presenceKey] || []);
+  const accountIds = new Set(selectedMembers
+    .filter((member) => member.is_authenticated && member.user_id)
+    .map((member) => member.user_id));
+  if (accountIds.size) {
+    Object.entries(state).forEach(([presenceKey, members]) => {
+      if (members.some((member) => accountIds.has(member.user_id))) keys.add(presenceKey);
+    });
+  }
+
+  keys.forEach((presenceKey) => {
+    blockedAudienceKeys.add(presenceKey);
+    const members = state[presenceKey] || [];
+    members.forEach((member) => {
+      if (!member.peer_id) return;
+      const peer = hostPeers.get(member.peer_id);
+      if (peer) {
+        peer.connection.close();
+        hostPeers.delete(member.peer_id);
+      }
+      if (hostingLive) {
+        sendRoomSignal({
+          type: "remove-viewer",
+          from: localPeerId,
+          to: member.peer_id
+        }).catch((error) => reportError(error, adminNotice, "Não foi possível remover o espectador"));
+      }
+    });
   });
   if (report) renderAudience(liveRoomChannel.presenceState());
 }
@@ -2663,7 +2707,7 @@ async function removeAudience(key) {
 
 function subscribeToLiveRoom() {
   liveRoomChannel = client.channel("dj-live-room", {
-    config: { presence: { key: currentUser ? currentUser.id : guestPresenceKey } }
+    config: { presence: { key: getAudiencePresenceKey() } }
   });
   liveRoomChannel
     .on("broadcast", { event: "signal" }, ({ payload }) => {
@@ -2738,11 +2782,11 @@ function subscribeToLiveRoom() {
 }
 
 async function handleAuthStateChange(session) {
-  const previousKey = currentUser ? currentUser.id : guestPresenceKey;
+  const previousKey = getAudiencePresenceKey();
   const previousProfileUserId = currentUser && !currentUser.is_anonymous ? currentUser.id : "";
   await handleSession(session);
   await replaceProfileSubscription(previousProfileUserId);
-  const nextKey = currentUser ? currentUser.id : guestPresenceKey;
+  const nextKey = getAudiencePresenceKey();
   if (previousKey !== nextKey && liveRoomChannel) {
     const oldChannel = liveRoomChannel;
     liveRoomChannel = null;
@@ -3023,6 +3067,66 @@ async function loadAdminData() {
   rememberPlaylist();
 }
 
+function formatHistoryDetails(details) {
+  if (!details || typeof details !== "object" || Array.isArray(details)) return "";
+  const labels = {
+    title: "Título",
+    announcement: "Aviso",
+    track_title: "Música",
+    file_name: "Arquivo",
+    bytes: "Tamanho",
+    bpm: "BPM",
+    show_title: "Programa",
+    weekday: "Dia",
+    starts_at: "Início",
+    ends_at: "Fim",
+    start_time: "Início",
+    end_time: "Fim",
+    selected_dj: "DJ selecionado",
+    username: "Usuário",
+    email: "E-mail",
+    reason: "Motivo",
+    duration: "Duração",
+    direction: "Ordem"
+  };
+  const hiddenKeys = new Set([
+    "dj_name", "artwork_url", "played_at", "actor_id", "track_id",
+    "schedule_id", "request_id", "user_id", "ban_id"
+  ]);
+  const durationLabels = {
+    "1_hour": "1 hora",
+    "24_hours": "24 horas",
+    "7_days": "7 dias",
+    permanent: "Permanente"
+  };
+
+  return Object.entries(details)
+    .filter(([key, value]) => !hiddenKeys.has(key) && value !== null && value !== "")
+    .map(([key, value]) => {
+      let formattedValue = Array.isArray(value)
+        ? value.join(", ")
+        : typeof value === "object"
+          ? JSON.stringify(value)
+          : String(value);
+      if (key === "bytes" && Number.isFinite(Number(value))) {
+        const bytes = Number(value);
+        formattedValue = bytes >= 1024 * 1024
+          ? `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+          : `${Math.ceil(bytes / 1024)} KB`;
+      } else if (key === "duration" && durationLabels[value]) {
+        formattedValue = durationLabels[value];
+      } else if (key === "direction" && value === "up") {
+        formattedValue = "para cima";
+      } else if (key === "direction" && value === "down") {
+        formattedValue = "para baixo";
+      }
+      if (formattedValue.length > 180) formattedValue = `${formattedValue.slice(0, 177)}...`;
+      const label = labels[key] || key.replace(/_/g, " ");
+      return `${label}: ${formattedValue}`;
+    })
+    .join(" · ");
+}
+
 async function loadAdminHistory() {
   if (!client || !isAdmin) return;
   const [adminResult, playbackResult] = await Promise.all([
@@ -3081,16 +3185,20 @@ async function loadAdminHistory() {
     item.className = "history-item";
     const title = document.createElement("strong");
     title.textContent = `${entry.djName || "DJ não registado"} · ${entry.label}`;
-    const detail = document.createElement("span");
     const details = { ...(entry.details || {}) };
     delete details.dj_name;
-    detail.textContent = [
-      Object.keys(details).length ? JSON.stringify(details) : ""
-    ].filter(Boolean).join(" · ");
+    const formattedDetails = formatHistoryDetails(details);
     const time = document.createElement("time");
     time.dateTime = entry.at;
     time.textContent = formatChatTime(entry.at);
-    item.append(title, detail, time);
+    time.title = new Date(entry.at).toLocaleString("pt-BR");
+    item.append(title, time);
+    if (formattedDetails) {
+      const detail = document.createElement("span");
+      detail.className = "history-item-detail";
+      detail.textContent = formattedDetails;
+      item.append(detail);
+    }
     return item;
   }));
   if (legacyPlaybackSchema) {
@@ -4142,13 +4250,13 @@ function drawDeckWaveform(deckName) {
     const secondsPerBar = 4 * 60 / (Number(deck.bpm.value) * deck.audio.playbackRate);
     context.strokeStyle = "rgba(255,255,255,.13)";
     context.lineWidth = 1;
+    context.beginPath();
     for (let beat = 0; beat * secondsPerBar < deck.audio.duration; beat += 1) {
       const x = beat * secondsPerBar / deck.audio.duration * width;
-      context.beginPath();
       context.moveTo(x, 0);
       context.lineTo(x, height);
-      context.stroke();
     }
+    context.stroke();
   }
   context.fillStyle = "rgba(228,189,121,.12)";
   context.fillRect(0, 0, width * progress, height);

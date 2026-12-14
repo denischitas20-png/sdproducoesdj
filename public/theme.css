@@ -77,3 +77,10 @@ input:focus,textarea:focus,select:focus{border-color:#ff7a1a!important;outline:n
 .live-page .deck-play{background:radial-gradient(circle at 40% 35%,#3a3a3d,#151516)!important;border-radius:50%!important;box-shadow:0 0 0 2px #ff7a1a,0 4px 0 #050505!important;color:#ff7a1a!important}
 /* Faders */
 .live-page .mixer-studio input[type=range]{accent-color:#ff7a1a}
+
+.live-page .history-list{max-height:420px;gap:10px;padding-right:4px}
+.live-page .history-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:6px 12px;padding:14px 16px;border:1px solid rgba(255,255,255,.09);border-radius:10px;background:linear-gradient(145deg,rgba(33,31,29,.92),rgba(17,16,15,.92))}
+.live-page .history-item strong{min-width:0;color:#f4b77a;font-size:12px;line-height:1.45}
+.live-page .history-item .history-item-detail{grid-column:1/-1;color:#c5bdb5;font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+.live-page .history-item time{grid-column:2;grid-row:1;color:#a49a91;font-size:10px;white-space:nowrap}
+@media(max-width:520px){.live-page .history-item{grid-template-columns:minmax(0,1fr);gap:5px}.live-page .history-item time{grid-column:1;grid-row:auto}}
