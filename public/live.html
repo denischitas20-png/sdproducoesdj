@@ -630,39 +630,65 @@
       <div class="library-grid" id="adminLibrary">
         <section class="library-section">
           <div class="subsection-heading">
-            <div><p class="section-number">ARQUIVOS</p><h3>Biblioteca musical</h3></div>
+            <div><p class="section-number">SUA COLEÇÃO</p><h3>Biblioteca partilhada</h3></div>
           </div>
-          <form class="upload-form" id="uploadForm" novalidate>
-            <input id="trackEditId" type="hidden">
-            <label>
-              Título da faixa
-              <input id="trackTitleInput" type="text" maxlength="120" placeholder="Nome da música">
+          <div class="track-library-toolbar">
+            <label class="track-search">
+              <span class="sr-only">Pesquisar músicas</span>
+              <input id="trackSearchInput" type="search" placeholder="Pesquisar músicas…" autocomplete="off">
             </label>
-            <label>
-              BPM (opcional)
-              <input id="trackBpmInput" type="number" min="40" max="240" step="0.1" placeholder="Ex.: 124">
+            <label class="track-owner-filter">
+              <span class="sr-only">Filtrar biblioteca</span>
+              <select id="trackOwnerFilter">
+                <option value="all">Todas as músicas</option>
+                <option value="mine">Enviadas por mim</option>
+                <option value="other">Enviadas pelo outro DJ</option>
+              </select>
             </label>
-            <label>
-              Capa da música (link HTTPS)
-              <input id="trackArtworkInput" type="url" maxlength="2048" placeholder="https://...">
-            </label>
-            <label class="upload-drop" id="trackDropZone">
-              <span>Escolha áudio para salvar na biblioteca partilhada</span>
-              <input id="trackFileInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.opus" required>
-            </label>
-            <div class="track-editor-actions">
-              <button class="button button-primary" id="saveTrackButton" type="submit">Enviar música</button>
-              <button class="button button-ghost" id="cancelTrackEditButton" type="button" hidden>Cancelar edição</button>
-            </div>
-          </form>
-          <p class="form-message" id="uploadNotice">Só você quer testar? Abra um áudio local num deck. Para salvar para todos, envie a música para a biblioteca.</p>
+          </div>
+          <details class="upload-panel" id="uploadPanel">
+            <summary><span>Adicionar música</span><small>Do computador ou celular</small></summary>
+            <form class="upload-form" id="uploadForm" novalidate>
+              <input id="trackEditId" type="hidden">
+              <label>
+                Título da faixa
+                <input id="trackTitleInput" type="text" maxlength="120" placeholder="Nome da música">
+              </label>
+              <label>
+                BPM (opcional)
+                <input id="trackBpmInput" type="number" min="40" max="240" step="0.1" placeholder="Ex.: 124">
+              </label>
+              <label>
+                Capa da música (link HTTPS)
+                <input id="trackArtworkInput" type="url" maxlength="2048" placeholder="https://...">
+              </label>
+              <label class="upload-drop" id="trackDropZone">
+                <span>Escolha um áudio para a biblioteca partilhada</span>
+                <input id="trackFileInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.opus" required>
+              </label>
+              <p class="upload-panel-note">A faixa fica disponível para os dois DJs. Depois do envio, use “+ Playlist” para adicioná-la à sua lista.</p>
+              <div class="track-editor-actions">
+                <button class="button button-primary" id="saveTrackButton" type="submit">Enviar música</button>
+                <button class="button button-ghost" id="cancelTrackEditButton" type="button" hidden>Cancelar edição</button>
+              </div>
+            </form>
+          </details>
+          <p class="form-message" id="uploadNotice" role="status" aria-live="polite">Músicas de Dario e Slash ficam juntas na biblioteca; cada DJ organiza sua própria playlist.</p>
           <ul class="track-list" id="trackLibrary"></ul>
         </section>
 
         <section class="library-section">
           <div class="subsection-heading">
-            <div><p class="section-number">ORDEM DE TOQUE</p><h3>Playlist do Auto DJ</h3></div>
+            <div><p class="section-number">PRÓXIMAS A TOCAR</p><h3 id="playlistHeading">Playlist do DJ Dario</h3></div>
+            <label class="playlist-owner-picker">
+              <span>Escolher playlist</span>
+              <select id="playlistOwnerSelect" aria-describedby="playlistOwnerHint">
+                <option value="mine">Minha playlist</option>
+                <option value="other">Playlist do outro DJ</option>
+              </select>
+            </label>
           </div>
+          <p class="playlist-owner-hint" id="playlistOwnerHint" aria-live="polite">A playlist escolhida define a ordem do Auto DJ.</p>
           <div class="playlist-table-wrap" role="region" aria-label="Playlist do Auto DJ" tabindex="0">
             <table class="playlist-table">
               <thead>

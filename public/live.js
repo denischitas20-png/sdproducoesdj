@@ -31,6 +31,9 @@ const microphoneVoiceIndicator = $("#microphoneVoiceIndicator");
 const microphoneLevelSegments = [...microphoneLevelMeter.querySelectorAll(".microphone-input-bars span")];
 const trackLibrary = $("#trackLibrary");
 const playlistList = $("#playlistList");
+const playlistOwnerSelect = $("#playlistOwnerSelect");
+const trackSearchInput = $("#trackSearchInput");
+const trackOwnerFilter = $("#trackOwnerFilter");
 const adminHistory = $("#adminHistory");
 const audienceList = $("#audienceList");
 const activeBansList = $("#activeBansList");
@@ -79,6 +82,10 @@ let profilePreviewObjectUrl = "";
 let isAdmin = false;
 let tracks = [];
 let playlist = [];
+let playlistEntries = [];
+let selectedPlaylistView = localStorage.getItem("dj-live-playlist-view") === "other" ? "other" : "mine";
+let selectedPlaylistOwnerId = "";
+let activeHostPlaylistOwnerId = "";
 let autoDj = false;
 let currentDeck = "A";
 let liveDjName = activeDjSelect.value || "DJ Dario";
@@ -842,6 +849,7 @@ function currentTrackState() {
     playing: !deck.audio.paused && !deck.audio.ended,
     autoDj,
     djName: getActiveDjName(),
+    playlistOwnerId: selectedPlaylistOwnerId,
     artworkUrl: deck.track && deck.track.artwork_url || ""
   };
 }
@@ -870,6 +878,7 @@ function announceDeck(deckName, playing) {
       playing,
       autoDj,
       djName: getActiveDjName(),
+      playlistOwnerId: selectedPlaylistOwnerId,
       artworkUrl
     }).catch((error) => reportError(error, roomNotice, "Não foi possível atualizar a faixa ao vivo"));
   }
@@ -922,6 +931,7 @@ async function updateRoomPresence() {
     role: hostingLive ? "dj" : "viewer",
     live: hostingLive,
     user_id: currentUser && currentUser.id || null,
+    playlist_owner_id: hostingLive ? selectedPlaylistOwnerId : null,
     display_name: currentProfile && currentProfile.display_name || fallbackName,
     avatar_url: currentProfile && currentProfile.avatar_url
       || safeImageUrl(metadata.avatar_url || metadata.picture || ""),
@@ -1686,8 +1696,10 @@ async function handleRoomSignal(payload) {
   const localHost = hostingLive;
   if (payload.type === "track-state" && !localHost && payload.from === activeHostPeerId) {
     liveDjName = payload.djName || liveDjName;
+    activeHostPlaylistOwnerId = payload.playlistOwnerId || activeHostUserId || "";
     renderLiveState(djLive, liveDjName);
     renderNowPlaying(payload.title, payload.deck, payload.playing, payload.autoDj === true, liveDjName, payload.artworkUrl || "");
+    loadPublicUpcoming().catch((error) => reportPublicRadioError(error, "Não foi possível atualizar a próxima música"));
     return;
   }
   if (payload.type === "live-state" && !localHost) {
@@ -1696,11 +1708,15 @@ async function handleRoomSignal(payload) {
     djLive = Boolean(payload.live);
     activeHostPeerId = payload.live ? payload.hostId || payload.from : null;
     activeHostUserId = payload.live ? payload.hostUserId || null : null;
+    activeHostPlaylistOwnerId = payload.live
+      ? payload.playlistOwnerId || activeHostUserId || ""
+      : "";
     if (payload.title) renderLiveTitle(payload.title);
     liveDjName = payload.djName || liveDjName;
     renderLiveState(djLive, liveDjName);
     if (payload.trackTitle) renderNowPlaying(payload.trackTitle, payload.trackDeck, payload.trackPlaying, payload.trackAutoDj === true, liveDjName, payload.artworkUrl || "");
     if (djLive) {
+      loadPublicUpcoming().catch((error) => reportPublicRadioError(error, "Não foi possível atualizar a próxima música"));
       if (isSameAccountLiveHost()) {
         closeViewerConnection();
         setMessage(roomNotice, "Esta conta está a transmitir. O som da mesa já é reproduzido localmente.", "success");
@@ -1708,6 +1724,7 @@ async function handleRoomSignal(payload) {
         await requestLiveConnection(activeHostPeerId);
       }
     } else {
+      loadPublicUpcoming().catch((error) => reportPublicRadioError(error, "Não foi possível atualizar a próxima música"));
       closeViewerConnection();
       setMessage(roomNotice, "Os DJs terminaram a live.");
     }
@@ -1867,7 +1884,8 @@ async function startDjLive() {
       trackPlaying: trackState.playing,
       trackAutoDj: trackState.autoDj,
       artworkUrl: trackState.artworkUrl,
-      djName: trackState.djName
+      djName: trackState.djName,
+      playlistOwnerId: selectedPlaylistOwnerId
     });
   } catch (error) {
     signalingError = error;
@@ -2431,10 +2449,13 @@ function updatePublicUpcoming() {
 async function loadPublicUpcoming() {
   if (!client) return;
   const { data, error } = await client.from("dj_playlist")
-    .select("position,tracks(id,title,is_active)")
+    .select("position,added_by,tracks(id,title,is_active)")
     .order("position", { ascending: true });
   if (error) throw error;
-  publicQueue = data.filter((entry) => entry.tracks && entry.tracks.is_active).map((entry) => entry.tracks);
+  const activeQueue = activeHostPlaylistOwnerId
+    ? data.filter((entry) => !entry.added_by || entry.added_by === activeHostPlaylistOwnerId)
+    : data;
+  publicQueue = activeQueue.filter((entry) => entry.tracks && entry.tracks.is_active).map((entry) => entry.tracks);
   renderUpcomingQueue();
   markPublicRadioDataLoaded("upcoming");
 }
@@ -2726,8 +2747,13 @@ function subscribeToLiveRoom() {
       if (hostingLive) return;
       const host = members.find((member) => member.role === "dj" && member.live && member.peer_id);
       if (host) {
+        const previousPlaylistOwnerId = activeHostPlaylistOwnerId;
         activeHostPeerId = host.peer_id;
         activeHostUserId = host.user_id || null;
+        activeHostPlaylistOwnerId = host.playlist_owner_id || activeHostUserId || "";
+        if (previousPlaylistOwnerId !== activeHostPlaylistOwnerId) {
+          loadPublicUpcoming().catch((error) => reportPublicRadioError(error, "Não foi possível atualizar a próxima música"));
+        }
         if (currentUser && activeHostUserId === currentUser.id) {
           djLive = true;
           closeViewerConnection();
@@ -2748,8 +2774,13 @@ function subscribeToLiveRoom() {
         requestLiveConnection(host.peer_id).catch((error) => reportError(error, roomNotice, "Não foi possível conectar à live"));
       } else {
         wasRemovedFromLive = false;
+        const hadActivePlaylist = Boolean(activeHostPlaylistOwnerId);
         activeHostUserId = null;
+        activeHostPlaylistOwnerId = "";
         activeHostPeerId = null;
+        if (hadActivePlaylist) {
+          loadPublicUpcoming().catch((error) => reportPublicRadioError(error, "Não foi possível atualizar a próxima música"));
+        }
         if (djLive) {
           djLive = false;
           renderLiveState(false);
@@ -2769,7 +2800,8 @@ function subscribeToLiveRoom() {
               hostId: localPeerId,
               hostUserId: currentUser && currentUser.id || null,
               live: true,
-              djName: getActiveDjName()
+              djName: getActiveDjName(),
+              playlistOwnerId: selectedPlaylistOwnerId
             });
           }
         } catch (error) {
@@ -2879,42 +2911,118 @@ function wireDeckTrackPicker(deckName) {
   });
 }
 
+function getOtherDjName() {
+  return getActiveDjName() === "DJ Dario" ? "DJ Slash" : "DJ Dario";
+}
+
+function getOtherPlaylistOwnerId() {
+  const entry = playlistEntries.find((item) => item.added_by && item.added_by !== currentUser?.id);
+  return entry ? entry.added_by : "";
+}
+
+function getPlaylistViewName(view = selectedPlaylistView) {
+  return view === "mine" ? getActiveDjName() : getOtherDjName();
+}
+
+function syncSelectedPlaylist() {
+  if (!currentUser || !playlistOwnerSelect) return;
+  const otherDjName = getOtherDjName();
+  playlistOwnerSelect.options[0].textContent = `Minha playlist · ${getActiveDjName()}`;
+  playlistOwnerSelect.options[1].textContent = `Playlist de ${otherDjName}`;
+  playlistOwnerSelect.value = selectedPlaylistView;
+  selectedPlaylistOwnerId = selectedPlaylistView === "mine"
+    ? currentUser.id
+    : getOtherPlaylistOwnerId();
+  playlist = playlistEntries
+    .filter((entry) => !entry.added_by || (
+      selectedPlaylistView === "mine"
+        ? entry.added_by === currentUser.id
+        : entry.added_by !== currentUser.id
+    ))
+    .sort((first, second) => first.position - second.position);
+  $("#playlistHeading").textContent = `Playlist do ${getPlaylistViewName()}`;
+  $("#playlistOwnerHint").textContent = selectedPlaylistView === "mine"
+    ? "Sua playlist fica privada para edição. As faixas da biblioteca podem ser adicionadas à sua lista."
+    : "Você pode ver e tocar esta playlist. Só o DJ dono da lista pode alterar a ordem ou remover faixas.";
+  populateDeckSelects();
+  renderLibrary();
+  renderPlaylist();
+  rememberPlaylist();
+}
+
 function createTrackItem(track, { canAdd = false, inPlaylist = false } = {}) {
   const item = document.createElement("li");
   item.className = "track-item";
-  const title = document.createElement("span");
+
+  const artwork = document.createElement("span");
+  artwork.className = "track-item-artwork";
+  const artworkUrl = safeImageUrl(track.artwork_url || "");
+  if (artworkUrl) {
+    const image = document.createElement("img");
+    image.src = artworkUrl;
+    image.alt = "";
+    image.loading = "lazy";
+    image.addEventListener("error", () => {
+      artwork.replaceChildren(document.createTextNode("♪"));
+      artwork.classList.add("is-placeholder");
+    }, { once: true });
+    artwork.append(image);
+  } else {
+    artwork.classList.add("is-placeholder");
+    artwork.textContent = "♪";
+  }
+
+  const copy = document.createElement("span");
+  copy.className = "track-item-copy";
+  const title = document.createElement("strong");
   title.className = "track-item-title";
   title.textContent = track.title;
-  item.append(title);
+  const metadata = document.createElement("small");
+  metadata.className = "track-item-meta";
+  const uploader = track.created_by && currentUser && track.created_by === currentUser.id
+    ? "Enviada por você"
+    : "Biblioteca partilhada";
+  metadata.textContent = [
+    uploader,
+    track.bpm ? `${track.bpm} BPM` : "",
+    formatAudioTime(track.duration_seconds)
+  ].filter(Boolean).join(" · ");
+  copy.append(title, metadata);
+  item.append(artwork, copy);
+
   const actions = document.createElement("div");
   actions.className = "track-item-actions";
-
   if (canAdd) {
     actions.append(
       makeActionButton("Editar", () => beginTrackEdit(track), `Editar dados de ${track.title}`)
     );
-    actions.append(
-      makeActionButton("Adicionar", () => addToPlaylist(track), "Adicionar à playlist")
+    const alreadyAdded = playlistEntries.some((entry) => (
+      entry.added_by === currentUser?.id && entry.tracks.id === track.id
+    ));
+    const addButton = makeActionButton(
+      alreadyAdded ? "Na minha playlist" : "+ Playlist",
+      () => addToPlaylist(track),
+      alreadyAdded ? `${track.title} já está na sua playlist` : `Adicionar ${track.title} à sua playlist`
     );
+    addButton.disabled = alreadyAdded;
+    actions.append(addButton);
     actions.append(
       makeActionButton("Offline", () => cacheTrack(track), "Descarregar para uso offline")
     );
     actions.append(
-      makeActionButton("Remover", () => archiveTrack(track), "Remover da biblioteca")
+      makeActionButton("Arquivar", () => archiveTrack(track), "Arquivar da biblioteca partilhada")
     );
   }
   if (inPlaylist) {
     actions.append(makeActionButton("Deck A", () => setDeckTrack("A", track), "Carregar no Deck A"));
     actions.append(makeActionButton("Deck B", () => setDeckTrack("B", track), "Carregar no Deck B"));
-    if (client && currentUser && isAdmin && navigator.onLine) {
-      actions.append(makeActionButton("Tirar", () => removeFromPlaylist(track), "Remover da playlist"));
-    }
   }
   if (actions.children.length) item.append(actions);
   return item;
 }
 
 function beginTrackEdit(track) {
+  $("#uploadPanel").open = true;
   $("#trackEditId").value = track.id;
   $("#trackTitleInput").value = track.title;
   $("#trackBpmInput").value = track.bpm || "";
@@ -2933,6 +3041,7 @@ function resetTrackEditor() {
   $("#saveTrackButton").textContent = "Enviar música";
   $("#cancelTrackEditButton").hidden = true;
   trackDropZone.querySelector("span").textContent = "Escolha áudio para salvar na biblioteca partilhada";
+  $("#uploadPanel").open = false;
 }
 
 function makeActionButton(label, action, ariaLabel) {
@@ -2954,12 +3063,26 @@ function renderEmptyList(container, text) {
 }
 
 function renderLibrary() {
-  if (!tracks.length) {
-    renderEmptyList(trackLibrary, "Ainda não há faixas disponíveis. Envie arquivos de áudio pelo painel quando estiveres ligado.");
+  const query = trackSearchInput.value.trim().toLocaleLowerCase("pt-BR");
+  const ownerFilter = trackOwnerFilter.value;
+  const visibleTracks = tracks.filter((track) => {
+    const matchesText = !query || track.title.toLocaleLowerCase("pt-BR").includes(query);
+    const isMine = Boolean(currentUser && track.created_by === currentUser.id);
+    const matchesOwner = ownerFilter === "all"
+      || (ownerFilter === "mine" ? isMine : !isMine);
+    return matchesText && matchesOwner;
+  });
+  if (!visibleTracks.length) {
+    renderEmptyList(
+      trackLibrary,
+      tracks.length
+        ? "Nenhuma música corresponde a essa pesquisa."
+        : "Ainda não há músicas. Envie um áudio do computador ou celular para a biblioteca."
+    );
     return;
   }
   const canManage = Boolean(client && currentUser && isAdmin && navigator.onLine);
-  trackLibrary.replaceChildren(...tracks.map((track) => createTrackItem(track, { canAdd: canManage })));
+  trackLibrary.replaceChildren(...visibleTracks.map((track) => createTrackItem(track, { canAdd: canManage })));
 }
 
 function renderPlaylist() {
@@ -2970,7 +3093,9 @@ function renderPlaylist() {
     const cell = document.createElement("td");
     cell.className = "playlist-empty";
     cell.colSpan = 5;
-    cell.textContent = "Adicione músicas da biblioteca para montar a fila do Auto DJ.";
+    cell.textContent = selectedPlaylistView === "mine"
+      ? "Sua playlist está vazia. Adicione uma faixa da biblioteca para começar."
+      : `A playlist do ${getOtherDjName()} ainda não tem faixas.`;
     row.append(cell);
     playlistList.replaceChildren(row);
     return;
@@ -2991,6 +3116,12 @@ function renderPlaylist() {
     title.className = "playlist-track-title";
     title.textContent = track.title;
     titleCell.append(title);
+    const owner = document.createElement("span");
+    owner.className = "playlist-track-owner";
+    owner.textContent = entry.added_by
+      ? entry.added_by === currentUser?.id ? "Adicionada por você" : "Playlist do outro DJ"
+      : "Faixa da lista antiga";
+    titleCell.append(owner);
     const playingDeck = ["A", "B"].find((deckName) => (
       !audioDecks[deckName].audio.paused
       && !audioDecks[deckName].audio.ended
@@ -3023,7 +3154,7 @@ function renderPlaylist() {
       makeActionButton("Deck A", () => setDeckTrack("A", track), `Carregar ${track.title} no Deck A`),
       makeActionButton("Deck B", () => setDeckTrack("B", track), `Carregar ${track.title} no Deck B`)
     );
-    if (client && currentUser && isAdmin && navigator.onLine) {
+    if (client && currentUser && isAdmin && navigator.onLine && entry.added_by === currentUser.id) {
       const moveUpButton = makeActionButton("Subir", () => movePlaylistEntry(track.id, -1), `Subir ${track.title} na playlist`);
       moveUpButton.disabled = index === 0;
       const moveDownButton = makeActionButton("Descer", () => movePlaylistEntry(track.id, 1), `Descer ${track.title} na playlist`);
@@ -3041,7 +3172,7 @@ async function loadAdminData() {
   if (!client || !isAdmin) return;
   let [trackResult, playlistResult] = await Promise.all([
     client.from("tracks").select("id,title,object_path,duration_seconds,is_active,created_at,bpm,artwork_url").eq("is_active", true).order("created_at", { ascending: false }),
-    client.from("dj_playlist").select("id,position,tracks(id,title,object_path,duration_seconds,is_active,bpm,artwork_url)").order("position", { ascending: true })
+    client.from("dj_playlist").select("id,position,added_by,tracks(id,title,object_path,duration_seconds,is_active,bpm,artwork_url)").order("position", { ascending: true })
   ]);
   const missingRadioMetadata = [trackResult.error, playlistResult.error].some((error) => (
     error && (isMissingSchemaObject(error, "bpm") || isMissingSchemaObject(error, "artwork_url"))
@@ -3049,23 +3180,20 @@ async function loadAdminData() {
   if (missingRadioMetadata) {
     [trackResult, playlistResult] = await Promise.all([
       client.from("tracks").select("id,title,object_path,duration_seconds,is_active,created_at").eq("is_active", true).order("created_at", { ascending: false }),
-      client.from("dj_playlist").select("id,position,tracks(id,title,object_path,duration_seconds,is_active)").order("position", { ascending: true })
+      client.from("dj_playlist").select("id,position,added_by,tracks(id,title,object_path,duration_seconds,is_active)").order("position", { ascending: true })
     ]);
     setAdminMessage("A biblioteca carregou sem BPM/capas. Aplica a migração 20261212195000_public_radio_features.sql para ativar os metadados.", "error");
   }
   if (trackResult.error) throw trackResult.error;
   if (playlistResult.error) throw playlistResult.error;
   tracks = trackResult.data.map((track) => ({ bpm: null, artwork_url: null, ...track }));
-  playlist = playlistResult.data
+  playlistEntries = playlistResult.data
     .filter((entry) => entry.tracks && entry.tracks.is_active)
     .map((entry) => ({
       ...entry,
       tracks: { bpm: null, artwork_url: null, ...entry.tracks }
     }));
-  populateDeckSelects();
-  renderLibrary();
-  renderPlaylist();
-  rememberPlaylist();
+  syncSelectedPlaylist();
 }
 
 function formatHistoryDetails(details) {
@@ -3732,7 +3860,14 @@ async function saveTrack(event) {
 
 async function addToPlaylist(track) {
   if (!requireRemoteAdmin()) return;
-  const nextPosition = playlist.reduce((max, entry) => Math.max(max, entry.position), -1) + 1;
+  const alreadyAdded = playlistEntries.some((entry) => (
+    entry.added_by === currentUser.id && entry.tracks.id === track.id
+  ));
+  if (alreadyAdded) {
+    setAdminMessage("Essa música já está na sua playlist.", "info");
+    return;
+  }
+  const nextPosition = playlistEntries.reduce((max, entry) => Math.max(max, entry.position), -1) + 1;
   const { error } = await client.from("dj_playlist").insert({
     track_id: track.id,
     position: nextPosition,
@@ -3740,12 +3875,14 @@ async function addToPlaylist(track) {
   });
   if (error) throw error;
   await logAdminAction("Adicionou faixa à playlist", { title: track.title });
+  selectedPlaylistView = "mine";
+  localStorage.setItem("dj-live-playlist-view", selectedPlaylistView);
   await loadAdminData();
 }
 
 async function removeFromPlaylist(track) {
   if (!requireRemoteAdmin()) return;
-  const entry = playlist.find((item) => item.tracks.id === track.id);
+  const entry = playlist.find((item) => item.tracks.id === track.id && item.added_by === currentUser.id);
   if (!entry) return;
   const { error } = await client.from("dj_playlist").delete().eq("id", entry.id);
   if (error) throw error;
@@ -3760,9 +3897,10 @@ async function movePlaylistEntry(trackId, direction) {
   if (index < 0 || targetIndex < 0 || targetIndex >= playlist.length) return;
   const moving = playlist[index];
   const target = playlist[targetIndex];
+  if (moving.added_by !== currentUser.id || target.added_by !== currentUser.id) return;
   const movingPosition = moving.position;
   const targetPosition = target.position;
-  const temporaryPosition = Math.max(...playlist.map((entry) => entry.position)) + 1;
+  const temporaryPosition = Math.max(...playlistEntries.map((entry) => entry.position), -1) + 1;
   let movingTemporarily = false;
   let targetMoved = false;
   const updatePosition = async (entry, position) => {
@@ -3794,8 +3932,8 @@ async function movePlaylistEntry(trackId, direction) {
 
 async function archiveTrack(track) {
   if (!requireRemoteAdmin()) return;
-  const entry = playlist.find((item) => item.tracks.id === track.id);
-  if (entry) await removeFromPlaylist(track);
+  const { error: playlistError } = await client.from("dj_playlist").delete().eq("track_id", track.id);
+  if (playlistError) throw playlistError;
   const { error } = await client.from("tracks").update({ is_active: false }).eq("id", track.id);
   if (error) throw error;
   await logAdminAction("Arquivou música", { title: track.title });
@@ -5425,6 +5563,34 @@ $("#uploadForm").addEventListener("submit", (event) => {
   saveTrack(event).catch((error) => reportError(error, $("#uploadNotice"), "Não foi possível salvar a faixa"));
 });
 $("#cancelTrackEditButton").addEventListener("click", resetTrackEditor);
+playlistOwnerSelect.addEventListener("change", () => {
+  if (autoDj) {
+    playlistOwnerSelect.value = selectedPlaylistView;
+    setAdminMessage("Pare o Auto DJ antes de trocar a playlist em reprodução.", "error");
+    return;
+  }
+  selectedPlaylistView = playlistOwnerSelect.value === "other" ? "other" : "mine";
+  localStorage.setItem("dj-live-playlist-view", selectedPlaylistView);
+  syncSelectedPlaylist();
+  if (hostingLive) {
+    updateRoomPresence().catch((error) => reportError(error, roomNotice, "Não foi possível atualizar a playlist ao vivo"));
+    const trackState = currentTrackState();
+    sendRoomSignal({
+      type: "track-state",
+      from: localPeerId,
+      title: trackState.title,
+      deck: trackState.deck,
+      playing: trackState.playing,
+      autoDj: trackState.autoDj,
+      artworkUrl: trackState.artworkUrl,
+      djName: getActiveDjName(),
+      playlistOwnerId: selectedPlaylistOwnerId
+    }).catch((error) => reportError(error, roomNotice, "Não foi possível atualizar a playlist ao vivo"));
+    loadPublicUpcoming().catch((error) => reportPublicRadioError(error, "Não foi possível atualizar a próxima música"));
+  }
+});
+trackSearchInput.addEventListener("input", renderLibrary);
+trackOwnerFilter.addEventListener("change", renderLibrary);
 $("#djAdminList").addEventListener("click", (event) => {
   if (!(event.target instanceof Element)) return;
   const editButton = event.target.closest("[data-edit-dj-admin]");
@@ -5562,7 +5728,8 @@ activeDjSelect.addEventListener("change", () => {
       playing: trackState.playing,
       autoDj: trackState.autoDj,
       artworkUrl: trackState.artworkUrl,
-      djName
+      djName,
+      playlistOwnerId: selectedPlaylistOwnerId
     }).catch((error) => reportError(error, roomNotice, "Não foi possível atualizar o DJ ao vivo"));
   } else {
     liveDjName = djName;

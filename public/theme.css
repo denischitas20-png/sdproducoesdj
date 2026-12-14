@@ -366,3 +366,230 @@ body.home-page {
   .home-page .show p { line-height: 1.55; }
   .live-page::before { background-attachment: scroll !important; }
 }
+
+.live-page .library-grid {
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  gap: 20px;
+  align-items: start;
+}
+.live-page .library-section {
+  min-width: 0;
+  padding: clamp(16px, 2vw, 24px);
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 16px;
+  background: linear-gradient(150deg, rgba(28,29,32,.96), rgba(17,18,21,.98));
+  box-shadow: 0 18px 42px rgba(0,0,0,.2);
+}
+.live-page .library-section .subsection-heading {
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.live-page .library-section .subsection-heading h3 {
+  margin: 4px 0 0;
+  color: #f0efed;
+  font: 750 clamp(19px, 2vw, 24px)/1.2 "DM Sans", sans-serif;
+  letter-spacing: -.035em;
+}
+.live-page .library-section .section-number { color: #c89473; }
+.live-page .track-library-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 9px;
+  margin-bottom: 12px;
+}
+.live-page .track-library-toolbar input,
+.live-page .track-library-toolbar select,
+.live-page .playlist-owner-picker select {
+  min-height: 42px;
+  border: 1px solid rgba(255,255,255,.11);
+  border-radius: 10px;
+  background: rgba(11,12,15,.8);
+  color: #e8e7e4;
+  font: 500 12px "DM Sans", sans-serif;
+}
+.live-page .track-library-toolbar input { padding: 0 13px; }
+.live-page .track-library-toolbar select { max-width: 170px; padding: 0 11px; }
+.live-page .track-library-toolbar input:focus,
+.live-page .track-library-toolbar select:focus,
+.live-page .playlist-owner-picker select:focus {
+  border-color: rgba(199,122,75,.62);
+  outline: 3px solid rgba(199,122,75,.12);
+}
+.live-page .upload-panel {
+  margin: 0 0 14px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 11px;
+  background: rgba(255,255,255,.025);
+}
+.live-page .upload-panel summary {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 14px;
+  color: #f0efed;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 750;
+  list-style: none;
+}
+.live-page .upload-panel summary::-webkit-details-marker { display: none; }
+.live-page .upload-panel summary::after {
+  content: "+";
+  color: #d29a77;
+  font-size: 20px;
+  line-height: 1;
+}
+.live-page .upload-panel[open] summary::after { content: "−"; }
+.live-page .upload-panel summary small {
+  margin-left: auto;
+  color: #a7a5a1;
+  font-size: 10px;
+  font-weight: 500;
+}
+.live-page .upload-form {
+  margin: 0 10px 10px;
+  padding: 14px;
+  border-color: rgba(255,255,255,.08);
+  border-radius: 9px;
+  background: rgba(9,10,12,.54);
+}
+.live-page .upload-panel-note {
+  margin: 0;
+  color: #aaa8a4;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.live-page .upload-drop {
+  border-color: rgba(199,122,75,.3);
+  background: rgba(199,122,75,.04);
+}
+.live-page .upload-drop.is-dragging {
+  border-color: #c77a4b;
+  background: rgba(199,122,75,.1);
+}
+.live-page .track-list {
+  max-height: 460px;
+  gap: 6px;
+  margin-top: 0;
+  overflow: auto;
+  scrollbar-color: #51433b transparent;
+}
+.live-page .track-item {
+  display: grid;
+  grid-template-columns: 44px minmax(0,1fr);
+  justify-content: initial;
+  gap: 9px 11px;
+  padding: 9px;
+  border-color: rgba(255,255,255,.075);
+  border-radius: 10px;
+  background: rgba(255,255,255,.025);
+}
+.live-page .track-item:hover {
+  border-color: rgba(199,122,75,.24);
+  background: rgba(255,255,255,.045);
+}
+.live-page .track-item-artwork {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  grid-row: span 2;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 7px;
+  background: linear-gradient(145deg, #343237, #202126);
+  color: #cf9875;
+  font-size: 20px;
+}
+.live-page .track-item-artwork img { width: 100%; height: 100%; object-fit: cover; }
+.live-page .track-item-copy {
+  display: grid;
+  min-width: 0;
+  align-content: center;
+  gap: 3px;
+}
+.live-page .track-item-title {
+  overflow: hidden;
+  color: #efeeeb;
+  font-size: 12px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.live-page .track-item-meta { color: #aaa8a4; font-size: 10px; }
+.live-page .track-item-actions {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.live-page .track-item-actions button {
+  min-height: 29px;
+  padding: 0 9px;
+  border-color: rgba(255,255,255,.12);
+  border-radius: 7px;
+  color: #c5c3bf;
+  font-size: 10px;
+}
+.live-page .track-item-actions button:nth-child(2) {
+  border-color: rgba(199,122,75,.24);
+  background: rgba(199,122,75,.1);
+  color: #e2b190;
+}
+.live-page .track-item-actions button:disabled {
+  opacity: .58;
+  cursor: default;
+}
+.live-page .playlist-owner-picker {
+  display: grid;
+  min-width: min(185px, 48%);
+  gap: 5px;
+  color: #aaa8a4;
+  font-size: 9px;
+  font-weight: 700;
+}
+.live-page .playlist-owner-picker select { width: 100%; padding: 0 10px; }
+.live-page .playlist-owner-hint {
+  min-height: 30px;
+  margin: -4px 0 12px;
+  color: #aaa8a4;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.live-page .playlist-table-wrap {
+  border-color: rgba(255,255,255,.08);
+  border-radius: 10px;
+  background: rgba(10,11,13,.4);
+}
+.live-page .playlist-table th { color: #a8a6a2; }
+.live-page .playlist-table td { border-color: rgba(255,255,255,.06); }
+.live-page .playlist-track-title { color: #efeeeb; font-size: 11px; }
+.live-page .playlist-track-owner {
+  display: block;
+  margin-top: 3px;
+  color: #aaa8a4;
+  font-size: 9px;
+}
+.live-page .playlist-actions { flex-wrap: wrap; gap: 4px; }
+.live-page .playlist-actions button {
+  min-height: 28px;
+  padding: 0 7px;
+  border-radius: 6px;
+  font-size: 9px;
+}
+
+@media (max-width: 760px) {
+  .live-page .library-grid { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 520px) {
+  .live-page .library-section { padding: 14px; }
+  .live-page .library-section .subsection-heading { align-items: stretch; flex-direction: column; }
+  .live-page .playlist-owner-picker { width: 100%; }
+  .live-page .track-library-toolbar { grid-template-columns: minmax(0,1fr); }
+  .live-page .track-library-toolbar select { max-width: none; width: 100%; }
+  .live-page .upload-panel summary { flex-wrap: wrap; }
+  .live-page .playlist-table { min-width: 500px; }
+}
