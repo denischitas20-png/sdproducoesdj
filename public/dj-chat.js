@@ -55,14 +55,15 @@
   }
 
   function friendlyError(error, fallback) {
-    const detail = `${error && error.message || ""} ${error && error.details || ""}`.toLowerCase();
+    const message = error && error.message || String(error);
+    const detail = `${message} ${error && error.details || ""}`.toLowerCase();
     if (detail.includes("dj_private_messages")) {
-      return "O chat precisa ser ativado: execute o arquivo dj-chat-setup.sql no SQL Editor do Supabase.";
+      return `O chat precisa ser ativado pelo arquivo dj-chat-setup.sql. Detalhe: ${message}`;
     }
     if (detail.includes("bucket") || detail.includes("dj-chat-media")) {
-      return "Crie o bucket privado dj-chat-media no menu Storage do Supabase e execute dj-chat-setup.sql.";
+      return `Falha no Storage: ${message}. Confirme que o bucket privado "${BUCKET}" existe no mesmo projeto Supabase do site. O SQL configura as permissões, mas não cria o bucket.`;
     }
-    return `${fallback}: ${error && error.message || String(error)}`;
+    return `${fallback}: ${message}`;
   }
 
   function safeImageUrl(value) {
