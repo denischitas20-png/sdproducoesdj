@@ -33,7 +33,7 @@ animatedHeadings.forEach((heading) => {
 });
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-if (reducedMotion.matches || !("IntersectionObserver" in window)) {
+if (!("IntersectionObserver" in window)) {
   animatedHeadings.forEach((heading) => heading.classList.add("is-visible"));
 } else {
   const headingObserver = new IntersectionObserver((entries) => {

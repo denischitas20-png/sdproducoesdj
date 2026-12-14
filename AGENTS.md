@@ -33,3 +33,4 @@ use the editor.
 - The DJ site is static HTML/CSS/JS in public/ (index.html, live.html, admin.html); "/" redirects to /index.html. Why: user imported an existing HTML site and wants it kept as-is.
 - public/theme.css + theme.js are the redesign layer (loaded last); scroll-in effects toggle both ways via IntersectionObserver. Why: restyle without touching original files.
 - Hero must not show the speakers/"DJ RADIO" console visual (user found it annoying).
+- Effects ignore prefers-reduced-motion (renamed to "no-such" media queries). Why: user's PC had animations off and wants the same effects as on mobile.

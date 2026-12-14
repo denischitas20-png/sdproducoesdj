@@ -320,7 +320,7 @@
   .live-footer { align-items: start; flex-direction: column; }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: no-such) {
   .live-indicator.is-live i { animation: none; }
 }
 
@@ -856,7 +856,7 @@
   .live-footer { align-items: flex-start; }
   .social-links { flex-wrap: wrap; }
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: no-such) {
   .live-page::before, .stream-frame.is-live .record-visual, .stream-frame.is-live .stage-equalizer i {
     animation: none;
   }
@@ -1087,7 +1087,7 @@
   .master-control { grid-template-columns: auto 1fr auto; }
   .mixer-center .sound-effect-buttons { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: no-such) {
   .deck-platter.is-spinning { animation: none; }
 }
 
@@ -1378,7 +1378,7 @@
   .live-page .autodj-controls > span { flex-basis: 100%; margin-left: 0; text-align: left; }
   .live-page .recording-controls { align-items: flex-start; flex-direction: column; }
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: no-such) {
   .live-page .live-indicator.is-live i { animation: none; }
 }
 
@@ -1739,7 +1739,7 @@
   .live-page .account-box { padding: 11px; }
   .live-page .account-button { flex: 1 1 145px; }
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: no-such) {
   .live-page .live-nav a,
   .live-page .button,
   .live-page .sound-effect-buttons button { transition: none; }
@@ -2124,7 +2124,7 @@
   .live-page .crossfader-label,
   .live-page .mixer-center .sound-effects { grid-column: 1; }
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: no-such) {
   .live-page .mixer-center .sound-effect-buttons button,
   .live-page .output-meter-bars span { transition: none; }
 }
@@ -3146,7 +3146,7 @@
 .live-page .microphone-status.is-success,
 .live-page .microphone-voice-indicator.is-speaking { color: var(--lime); }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: no-such) {
   .live-page::before { animation: none; }
 }
 
@@ -3515,7 +3515,7 @@
   .live-page .library-grid { grid-template-columns: 1fr; }
   .live-page .playlist-table { min-width: 520px; }
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: no-such) {
   .live-page .deck-platter.is-spinning { animation: none; }
 }
 .live-page .master-control input[type="range"] {
@@ -3730,7 +3730,7 @@
 .live-page .deck-performance-actions #deckAClearCues,
 .live-page .deck-performance-actions #deckBClearCues { grid-column: 1 / -1; }
 .live-page .dj-live-controls #stopLiveButton .control-icon path { fill: currentColor; stroke: none; }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: no-such) {
   .live-page .custom-select-chevron { transition: none; }
 }
 
@@ -4153,7 +4153,7 @@
   .live-page .now-playing-copy { gap: 5px; }
   .live-page .stream-frame { min-height: 260px; }
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: no-such) {
   .live-page .now-playing.is-playing .now-playing-activity i { animation: none; }
 }
 
@@ -4369,7 +4369,7 @@
   .live-page .graphic-eq-band-control { font-size: 8px; }
   .live-page .graphic-eq-band-control output { font-size: 8px; }
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: no-such) {
   .live-page .graphic-eq-point-halo,
   .live-page .account-box .google-login-button,
   .live-page .admin-google-login .google-signin-button { transition: none; }
@@ -4575,7 +4575,7 @@
   .live-page .channel-volume { min-height: 94px; padding: 6px; }
   .live-page .channel-volume input[type="range"] { height: 76px; }
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: no-such) {
   .live-page .deck-transport-cue,
   .live-page .deck-transport-play { transition: none; }
 }

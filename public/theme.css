@@ -50,7 +50,7 @@ input:focus,textarea:focus,select:focus{border-color:#ff7a1a!important;outline:n
 .scroll-fx{opacity:0;transform:translate3d(0,40px,0);transition:opacity .6s ease,transform .7s cubic-bezier(.16,1,.3,1);}
 .scroll-fx.fx-up{transform:translate3d(0,-40px,0);}
 .scroll-fx.is-in{opacity:1;transform:none;}
-@media (prefers-reduced-motion:reduce){.scroll-fx{opacity:1;transform:none;}.hero::before{animation:none;}}
+@media (prefers-reduced-motion:no-such){.scroll-fx{opacity:1;transform:none;}.hero::before{animation:none;}}
 /* Caixa "DJ RADIO" e colunas removidas a pedido */
 .hero .visual{display:none!important;}
 .hero .hero-content{grid-column:1/-1!important;}
