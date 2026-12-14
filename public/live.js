@@ -3171,7 +3171,7 @@ function renderPlaylist() {
 async function loadAdminData() {
   if (!client || !isAdmin) return;
   let [trackResult, playlistResult] = await Promise.all([
-    client.from("tracks").select("id,title,object_path,duration_seconds,is_active,created_at,bpm,artwork_url").eq("is_active", true).order("created_at", { ascending: false }),
+    client.from("tracks").select("id,title,object_path,duration_seconds,is_active,created_at,created_by,bpm,artwork_url").eq("is_active", true).order("created_at", { ascending: false }),
     client.from("dj_playlist").select("id,position,added_by,tracks(id,title,object_path,duration_seconds,is_active,bpm,artwork_url)").order("position", { ascending: true })
   ]);
   const missingRadioMetadata = [trackResult.error, playlistResult.error].some((error) => (
@@ -3179,7 +3179,7 @@ async function loadAdminData() {
   ));
   if (missingRadioMetadata) {
     [trackResult, playlistResult] = await Promise.all([
-      client.from("tracks").select("id,title,object_path,duration_seconds,is_active,created_at").eq("is_active", true).order("created_at", { ascending: false }),
+      client.from("tracks").select("id,title,object_path,duration_seconds,is_active,created_at,created_by").eq("is_active", true).order("created_at", { ascending: false }),
       client.from("dj_playlist").select("id,position,added_by,tracks(id,title,object_path,duration_seconds,is_active)").order("position", { ascending: true })
     ]);
     setAdminMessage("A biblioteca carregou sem BPM/capas. Aplica a migração 20261212195000_public_radio_features.sql para ativar os metadados.", "error");
