@@ -1,5 +1,5 @@
-/* Novo visual: preto profundo + laranja (estilo mesa Pioneer). Carregado por último. */
-:root{--black:#0a0908;--panel:#151311;--white:#f4efe9;--lime:#ff7a1a;--gold:#ffa24a;--green:#7a4a2a;--muted:#a59c92;}
+/* Camada visual compartilhada, carregada após os estilos originais. */
+:root{--black:#101114;--panel:#191a1d;--white:#f3f2ef;--lime:#c77a4b;--gold:#dca47b;--green:#74675f;--muted:#aaa7a2;}
 html,body{background:#0a0908!important;}
 body{background:
  radial-gradient(1200px 600px at 85% -10%,rgba(255,122,26,.10),transparent 60%),
@@ -84,3 +84,285 @@ input:focus,textarea:focus,select:focus{border-color:#ff7a1a!important;outline:n
 .live-page .history-item .history-item-detail{grid-column:1/-1;color:#c5bdb5;font-size:11px;line-height:1.55;overflow-wrap:anywhere}
 .live-page .history-item time{grid-column:2;grid-row:1;color:#a49a91;font-size:10px;white-space:nowrap}
 @media(max-width:520px){.live-page .history-item{grid-template-columns:minmax(0,1fr);gap:5px}.live-page .history-item time{grid-column:1;grid-row:auto}}
+
+/* Acabamento visual: carvão e cinza como base, cobre apenas nos detalhes. */
+body.home-page {
+  background:
+    linear-gradient(180deg, rgba(14,15,18,.84), rgba(14,15,18,.92)),
+    url("img/dj-mesa.jpg") center / cover fixed,
+    #101114 !important;
+  color: #f3f2ef;
+}
+.home-page .header {
+  background: rgba(15,16,19,.86) !important;
+  border-bottom-color: rgba(255,255,255,.09) !important;
+  box-shadow: 0 8px 28px rgba(0,0,0,.14);
+}
+.home-page .brand span { color: #d58a5b !important; }
+.home-page .home-nav-button { color: #c3c2c0; }
+.home-page .home-nav-button.is-active,
+.home-page .home-nav-button:hover {
+  border-color: rgba(213,138,91,.22) !important;
+  background: rgba(213,138,91,.075) !important;
+  color: #f5f2ee !important;
+  box-shadow: none !important;
+}
+.home-page .home-nav-button.is-active .nav-icon,
+.home-page .home-nav-button:hover .nav-icon { color: #d58a5b !important; }
+.home-page .hero {
+  min-height: 680px;
+  height: min(880px, 88svh);
+  scroll-margin-top: 82px;
+  background: linear-gradient(110deg, rgba(13,14,17,.88), rgba(13,14,17,.40)) !important;
+}
+.home-page .hero::before {
+  opacity: .31 !important;
+  filter: saturate(.55) brightness(.82);
+}
+.home-page .hero::after {
+  background:
+    linear-gradient(90deg, rgba(13,14,17,.84) 0%, rgba(13,14,17,.56) 52%, rgba(13,14,17,.22) 100%),
+    linear-gradient(0deg, #101114 0%, transparent 32%) !important;
+}
+.home-page .hero .hero-content {
+  width: min(100%, 760px);
+  max-width: 760px;
+  padding-block: 52px;
+}
+.home-page .hero h1 {
+  max-width: 100%;
+  margin-block: 18px 22px;
+  font: 800 clamp(64px, 8.7vw, 122px)/.94 "DM Sans", sans-serif;
+  letter-spacing: -.075em;
+  overflow-wrap: anywhere;
+}
+.home-page .hero h1 span {
+  color: #d7d4cf !important;
+  -webkit-text-fill-color: #d7d4cf !important;
+  -webkit-text-stroke: 0 !important;
+}
+.home-page .eyebrow,
+.home-page .section-number,
+.home-page .track-meta {
+  color: #d3946d !important;
+  letter-spacing: .16em;
+}
+.home-page .hero-text {
+  max-width: 520px;
+  margin-block: 22px 28px;
+  color: #cbc9c5;
+  font-size: clamp(15px, 1.4vw, 18px);
+  line-height: 1.75;
+}
+.home-page .button-primary {
+  background: linear-gradient(120deg, #bd7044, #d39263) !important;
+  color: #161311 !important;
+  box-shadow: 0 8px 24px rgba(158,91,55,.2) !important;
+}
+.home-page .button-primary:hover {
+  background: linear-gradient(120deg, #cb8053, #dfa478) !important;
+  box-shadow: 0 12px 30px rgba(158,91,55,.28) !important;
+}
+.home-page .button-ghost {
+  border-color: rgba(255,255,255,.2) !important;
+  color: #eeeae5;
+}
+.home-page .button-ghost:hover {
+  border-color: rgba(213,138,91,.48) !important;
+  color: #e4b18e !important;
+}
+.home-page .ticker {
+  height: 62px;
+  border-block: 1px solid rgba(255,255,255,.08);
+  background: rgba(25,26,29,.92) !important;
+  color: #d9d7d3 !important;
+  box-shadow: 0 12px 30px rgba(0,0,0,.13);
+}
+.home-page .ticker-track { gap: clamp(24px, 3vw, 42px); }
+.home-page .ticker-track span {
+  font-size: clamp(19px, 2vw, 25px);
+  letter-spacing: .015em;
+}
+.home-page .ticker-track b { color: #c77a4b; }
+.home-page .about,
+.home-page .shows,
+.home-page .music,
+.home-page .contact {
+  background: rgba(15,16,19,.44) !important;
+  scroll-margin-top: 96px;
+}
+.home-page .about h2,
+.home-page .shows h2,
+.home-page .music h2,
+.home-page .contact h2 {
+  font-family: "DM Sans", sans-serif;
+  font-size: clamp(42px, 6vw, 78px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -.065em;
+}
+.home-page .about h2 span,
+.home-page .shows h2 span,
+.home-page .music h2 span,
+.home-page .contact h2 span {
+  color: #d2cfca !important;
+  -webkit-text-fill-color: #d2cfca !important;
+  -webkit-text-stroke: 0 !important;
+}
+.home-page .shows .section-number,
+.home-page .shows .text-link { color: #d3946d !important; }
+.home-page .show-list { border-color: rgba(255,255,255,.12); }
+.home-page .show {
+  min-height: 116px;
+  border-color: rgba(255,255,255,.1) !important;
+  background: rgba(18,19,22,.55);
+  color: #f1efec;
+}
+.home-page .show-index strong { color: #e2dfda; font-size: clamp(36px, 4vw, 50px); }
+.home-page .show-index span,
+.home-page .show-status { color: #bf8968; }
+.home-page .show h3 { color: #f0eeea; }
+.home-page .show p,
+.home-page .about-copy p,
+.home-page .contact-copy { color: #bfbdba; }
+.home-page .show > a {
+  border-color: rgba(255,255,255,.2);
+  color: #e6e2dd;
+}
+.home-page .show > a:hover {
+  border-color: #c77a4b;
+  background: #c77a4b;
+  color: #141210;
+}
+.home-page .music-card,
+.home-page .contact-form {
+  border-color: rgba(255,255,255,.1) !important;
+  background: linear-gradient(145deg, rgba(29,30,33,.93), rgba(18,19,22,.96)) !important;
+  box-shadow: 0 22px 55px rgba(0,0,0,.18);
+}
+.home-page .contact-form input,
+.home-page .contact-form textarea {
+  border-color: rgba(255,255,255,.13) !important;
+  background: rgba(13,14,17,.76) !important;
+}
+.home-page .contact-form input:focus,
+.home-page .contact-form textarea:focus {
+  border-color: #c77a4b !important;
+  box-shadow: 0 0 0 3px rgba(199,122,75,.14) !important;
+}
+.home-page .home-footer {
+  border-top-color: rgba(255,255,255,.09) !important;
+  background: rgba(13,14,17,.94) !important;
+}
+.home-page .scroll-progress {
+  background: linear-gradient(90deg, #a96542, #d59a70) !important;
+}
+.home-page .pointer-spotlight {
+  background: radial-gradient(circle, rgba(205,137,97,.1), rgba(205,137,97,.025) 38%, transparent 70%);
+}
+
+.live-page {
+  --lime: #c77a4b;
+  --gold: #dca47b;
+  --green: #74675f;
+  --admin-border-accent: rgba(213,138,91,.2);
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(184,130,99,.07), transparent 46rem),
+    #101114 !important;
+}
+.live-page::before {
+  background:
+    linear-gradient(180deg, rgba(14,15,18,.77), rgba(14,15,18,.90)),
+    url("img/dj-mesa.jpg") center / cover no-repeat !important;
+  filter: saturate(.42) brightness(.76);
+}
+.live-page .header {
+  background: rgba(15,16,19,.9) !important;
+  border-bottom-color: rgba(255,255,255,.09) !important;
+}
+.live-page .brand span { color: #d58a5b !important; }
+.live-page .live-card,
+.live-page .admin-tools-section,
+.live-page .audience-section,
+.live-page .mixer,
+.live-page .library-grid {
+  border-color: rgba(255,255,255,.1) !important;
+  background: linear-gradient(145deg, rgba(29,30,33,.96), rgba(18,19,22,.98)) !important;
+}
+.live-page .button-primary,
+.live-page .button-primary:hover {
+  background: linear-gradient(120deg, #bd7044, #d39263) !important;
+  color: #161311 !important;
+}
+.live-page .site-dialog {
+  border-color: rgba(255,255,255,.14);
+  background: linear-gradient(145deg, #242529, #191a1d);
+}
+.live-page .site-dialog-kicker { color: #d3946d; }
+.live-page .site-dialog h2 {
+  font-family: "DM Sans", sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -.035em;
+}
+.live-page .site-dialog-confirm:not(.is-danger) {
+  background: linear-gradient(120deg, #bd7044, #d39263);
+  color: #161311;
+}
+.live-page .site-dialog-actions button:hover { border-color: rgba(213,138,91,.36); }
+
+@media (hover: hover) {
+  .home-page .show,
+  .home-page .music-card,
+  .home-page .contact-form,
+  .live-page .live-card {
+    transition: transform .24s cubic-bezier(.2,.7,.2,1), border-color .24s ease, box-shadow .24s ease;
+  }
+  .home-page .show:hover,
+  .home-page .music-card:hover,
+  .home-page .contact-form:hover,
+  .live-page .live-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(213,138,91,.26) !important;
+    box-shadow: 0 24px 58px rgba(0,0,0,.28), 0 0 24px rgba(213,138,91,.035);
+  }
+}
+@media (max-width: 900px) {
+  .home-page .hero {
+    height: min(820px, 88svh);
+    min-height: 620px;
+  }
+  .home-page .hero .hero-content { padding-block: 38px; }
+  .home-page .hero h1 { font-size: clamp(58px, 10vw, 96px); }
+  .home-page .section { padding-block: 82px; }
+}
+@media (max-width: 600px) {
+  body.home-page {
+    background-attachment: scroll, scroll, scroll !important;
+  }
+  .home-page .hero {
+    height: auto;
+    min-height: min(740px, calc(100svh - 102px));
+    padding: 32px 20px 50px;
+    scroll-margin-top: 102px;
+  }
+  .home-page .hero .hero-content {
+    padding-block: 38px;
+    align-self: center;
+  }
+  .home-page .hero h1 {
+    font-size: clamp(48px, 13vw, 76px);
+    letter-spacing: -.07em;
+  }
+  .home-page .hero-text { max-width: 34ch; }
+  .home-page .hero-actions { width: min(100%, 280px); }
+  .home-page .ticker { height: 54px; }
+  .home-page .section { padding: 68px 20px; }
+  .home-page .about h2,
+  .home-page .shows h2,
+  .home-page .music h2,
+  .home-page .contact h2 { font-size: clamp(38px, 10vw, 58px); }
+  .home-page .show { grid-template-columns: 58px minmax(0,1fr) 36px !important; }
+  .home-page .show p { line-height: 1.55; }
+  .live-page::before { background-attachment: scroll !important; }
+}
