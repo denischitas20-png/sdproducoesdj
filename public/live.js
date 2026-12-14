@@ -259,7 +259,7 @@ function updateProfilePhotoPreview() {
     const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
     if (!allowedTypes.includes(file.type) || file.size > 5 * 1024 * 1024) {
       profilePhotoFile.value = "";
-      setProfileMessage("Escolhe PNG, JPG ou WebP com até 5 MB.", "error");
+      setProfileMessage("Escolha PNG, JPG ou WebP com até 5 MB.", "error");
     } else {
       profilePreviewObjectUrl = URL.createObjectURL(file);
       previewUrl = profilePreviewObjectUrl;
@@ -283,8 +283,8 @@ function setAccount(session) {
     chatForm.querySelector(".chat-submit").disabled = true;
     emojiToggle.disabled = true;
     closeEmojiHint();
-    chatInput.placeholder = "Entra com Google para conversar…";
-    chatNotice.textContent = "Podes ouvir sem iniciar sessão. Inicia sessão com Google para participar no chat.";
+    chatInput.placeholder = "Entre com Google para conversar…";
+    chatNotice.textContent = "Você pode ouvir sem iniciar sessão. Inicie sessão com Google para participar no chat.";
     updateSongRequestControls();
     return;
   }
@@ -300,17 +300,17 @@ function setAccount(session) {
   displayAvatar(accountAvatar, avatar, fallbackName.charAt(0).toUpperCase());
   const anonymousUser = currentUser.is_anonymous === true;
   googleLogin.hidden = !anonymousUser;
-  googleLoginLabel.textContent = anonymousUser ? "Ligar Google" : "Continuar com Google";
+  googleLoginLabel.textContent = anonymousUser ? "Conectar Google" : "Continuar com Google";
   googleLogin.setAttribute("aria-label", anonymousUser ? "Associar conta Google" : "Entrar com Google");
   logoutButton.hidden = false;
   profileCard.hidden = false;
   chatInput.disabled = isUserBanned;
   chatForm.querySelector(".chat-submit").disabled = isUserBanned;
   emojiToggle.disabled = isUserBanned;
-  chatInput.placeholder = "Escreve no chat…";
+  chatInput.placeholder = "Escreva no chat…";
   chatNotice.textContent = isUserBanned
     ? "Esta conta está bloqueada para enviar mensagens no chat."
-    : "Respeita a comunidade e mantém a conversa cordial.";
+    : "Respeita a comunidade e mantenha a conversa cordial.";
   updateSongRequestControls();
 }
 
@@ -323,12 +323,12 @@ function updateSongRequestControls() {
     ? "Os pedidos ficam visíveis apenas para os DJs."
     : currentUser && isUserBanned
       ? "Esta conta está bloqueada para enviar pedidos."
-      : "Entra com Google para pedir uma música.";
+      : "Entre com Google para pedir uma música.";
 }
 
 function requireRemoteAdmin() {
   if (!client || !currentUser || !isAdmin || !navigator.onLine) {
-    setAdminMessage("Entra com o utilizador DJ autorizado e liga o Supabase para alterar dados online.", "error");
+    setAdminMessage("Entre com o usuário DJ autorizado e liga o Supabase para alterar dados online.", "error");
     return false;
   }
   return true;
@@ -507,7 +507,7 @@ async function saveOfflineRecording(record) {
     };
     transaction.onerror = () => {
       database.close();
-      reject(transaction.error || new Error("Não foi possível guardar a gravação neste dispositivo."));
+      reject(transaction.error || new Error("Não foi possível salvar a gravação neste dispositivo."));
     };
   });
 }
@@ -569,7 +569,7 @@ async function saveOfflineTrack(record) {
     };
     transaction.onerror = () => {
       database.close();
-      reject(transaction.error || new Error("Não foi possível guardar a música neste dispositivo."));
+      reject(transaction.error || new Error("Não foi possível salvar a música neste dispositivo."));
     };
   });
 }
@@ -605,7 +605,7 @@ async function saveOfflinePlaybackLog(track) {
     };
     transaction.onerror = () => {
       database.close();
-      reject(transaction.error || new Error("Não foi possível registar a faixa para utilização offline."));
+      reject(transaction.error || new Error("Não foi possível registar a faixa para uso offline."));
     };
   });
 }
@@ -645,7 +645,7 @@ function rememberPlaylist() {
   try {
     localStorage.setItem("dj-live-last-playlist", JSON.stringify(playlist));
   } catch (error) {
-    setAdminMessage(`A lista de reprodução está guardada na nuvem, mas não foi possível guardar a cópia offline: ${error.message}`, "error");
+    setAdminMessage(`A lista de reprodução está guardada na nuvem, mas não foi possível salvar a cópia offline: ${error.message}`, "error");
   }
 }
 
@@ -703,16 +703,16 @@ function renderLiveState(live, djName = liveDjName) {
   if (live && !hostingLive && autoDj) stopAutoDj();
   const indicator = $("#liveIndicator");
   indicator.classList.toggle("is-live", live);
-  $("#liveLabel").textContent = live ? "EMISSÃO ATIVA" : "FORA DO AR";
+  $("#liveLabel").textContent = live ? "TRANSMISSÃO ATIVE" : "FORA DO AR";
   $("#liveDjCredit").textContent = live ? `${liveDjName} no comando` : "DJ Dario × DJ Slash";
   $("#stageKicker").textContent = live ? `${liveDjName.toUpperCase()} · NO AR` : "RÁDIO PRONTA";
   $("#stageMessage").textContent = live
-    ? "A emissão WebRTC está ativa. A ligar o áudio da mesa…"
+    ? "A transmissão WebRTC está ativa. Conectando o áudio da mesa…"
     : "Os DJs não estão a emitir neste momento. Consulta a programação e o histórico.";
-  $("#streamPlatform").textContent = live ? "EMISSÃO WEBRTC · DJ LIGADO" : "SEM EMISSÃO · RÁDIO EM PAUSA";
+  $("#streamPlatform").textContent = live ? "TRANSMISSÃO WEBRTC · DJ LIGADO" : "SEM TRANSMISSÃO · RÁDIO EM PAUSA";
   setMessage(roomNotice, live
-    ? "Os DJs estão ao vivo. A ligar o áudio da mesa…"
-    : "Sem transmissão neste momento. Podes consultar a programação e as últimas músicas.");
+    ? "Os DJs estão ao vivo. Conectando o áudio da mesa…"
+    : "Sem transmissão neste momento. Você pode consultar a programação e as últimas músicas.");
   streamFrame.classList.toggle("is-live", live);
   if (!live) {
     $("#viewerVideo").hidden = true;
@@ -726,7 +726,7 @@ function renderLiveState(live, djName = liveDjName) {
   const ownTransmission = isSameAccountLiveHost();
   $("#liveListenerControls").hidden = !live || hostingLive || ownTransmission;
   if (live && ownTransmission) {
-    $("#stageMessage").textContent = "A tua mesa já está a tocar localmente; a audição da emissão fica desligada para evitar duplicação.";
+    $("#stageMessage").textContent = "A sua mesa já está a tocar localmente; a audição da transmissão fica desligada para evitar duplicação.";
   }
   $("#recordMixButton").disabled = !hostingLive;
   $("#startLiveButton").hidden = !isAdmin || hostingLive || live;
@@ -809,14 +809,14 @@ function updateLiveListenerControls() {
   controls.hidden = !djLive || hostingLive;
   button.disabled = !available;
   label.textContent = available
-    ? media.paused ? "Ouvir em direto" : "Pausar áudio"
-    : djLive ? "A ligar à emissão…" : "À espera da emissão";
-  button.setAttribute("aria-label", available && !media.paused ? "Pausar a emissão em direto" : "Ouvir a emissão em direto");
+    ? media.paused ? "Ouvir ao vivo" : "Pausar áudio"
+    : djLive ? "Conectando à transmissão…" : "À aguarde da transmissão";
+  button.setAttribute("aria-label", available && !media.paused ? "Pausar a transmissão ao vivo" : "Ouvir a transmissão ao vivo");
   button.setAttribute("aria-pressed", String(available && !media.paused));
   volume.disabled = !available;
   status.textContent = available
-    ? media.paused ? "Ligação em direto. Toca para ouvir." : "A ouvir a emissão em tempo real por WebRTC."
-    : djLive ? "A estabelecer ligação ao áudio da mesa DJ…" : "A emissão está indisponível neste momento.";
+    ? media.paused ? "Conexão ao vivo. Toca para ouvir." : "Ouvindo a transmissão em tempo real por WebRTC."
+    : djLive ? "Estabelecendo conexão com o áudio da mesa DJ…" : "A transmissão está indisponível neste momento.";
 }
 
 function currentTrackState() {
@@ -895,7 +895,7 @@ async function saveStreamSettings(event) {
     renderAnnouncement(announcement);
     setAdminMessage("Configurações da live guardadas.", "success");
   } catch (error) {
-    reportError(error, adminNotice, "Não foi possível guardar o nome da live");
+    reportError(error, adminNotice, "Não foi possível salvar o nome da live");
   }
 }
 
@@ -1008,7 +1008,7 @@ function ensureAudioGraph() {
 
 function getAudioPlaybackError(error) {
   if (error && error.name === "NotAllowedError") {
-    return new Error("O navegador bloqueou o áudio. Toca ou clica no botão da ação pretendida; não precisas de manter o cursor sobre a mesa.");
+    return new Error("O navegador bloqueou o áudio. Toca ou clique no botão da ação pretendida; não precisas de manter o cursor sobre a mesa.");
   }
   return error;
 }
@@ -1138,7 +1138,7 @@ function toggleDeckEqPreset(deckName, presetName) {
     muffled: { high: -9, mid: -4, low: 3 }
   };
   const profile = profiles[presetName];
-  if (!profile) throw new Error("Predefinição sonora desconhecida.");
+  if (!profile) throw new Error("Padrão sonora desconhecida.");
   const presetLabel = { bass: "Graves +", remix: "Remix", muffled: "Abafado" }[presetName];
 
   if (deck.eqPreset === presetName) {
@@ -1147,7 +1147,7 @@ function toggleDeckEqPreset(deckName, presetName) {
       updateDeckEq(deckName, band);
     });
     clearDeckEqPreset(deckName);
-    setAdminMessage(`Predefinição ${presetLabel} desligada no Deck ${deckName}.`, "success");
+    setAdminMessage(`Padrão ${presetLabel} desligada no Deck ${deckName}.`, "success");
   } else {
     if (!deck.eqPresetValues) {
       deck.eqPresetValues = Object.fromEntries(
@@ -1160,7 +1160,7 @@ function toggleDeckEqPreset(deckName, presetName) {
       updateDeckEq(deckName, band);
     });
     syncDeckEqPresetButtons(deckName);
-    setAdminMessage(`Predefinição ${presetLabel} ligada no Deck ${deckName}.`, "success");
+    setAdminMessage(`Padrão ${presetLabel} ligada no Deck ${deckName}.`, "success");
   }
   saveDeckMeta(deck);
 }
@@ -1191,7 +1191,7 @@ function updateMicrophoneState() {
   setMessage(
     $("#microphoneStatus"),
     isEnabled
-      ? `${hostingLive ? "Microfone ativo na emissão." : "Microfone ativo; entra ao vivo para transmitir a tua voz."}${microphoneMuted ? " Microfone em mute." : ""}`
+      ? `${hostingLive ? "Microfone ativo na transmissão." : "Microfone ativo; entre ao vivo para transmitir a sua voz."}${microphoneMuted ? " Microfone em mute." : ""}`
       : "O microfone está desligado.",
     isEnabled ? "success" : null
   );
@@ -1357,7 +1357,7 @@ async function toggleDeckFilter(deckName) {
   const button = $(`#deck${deckName}Filter`);
   button.setAttribute("aria-pressed", String(deck.filterEnabled));
   button.classList.toggle("is-active", deck.filterEnabled);
-  button.querySelector("span").textContent = deck.filterEnabled ? "Desligar filtro" : "Ligar filtro";
+  button.querySelector("span").textContent = deck.filterEnabled ? "Desligar filtro" : "Conectar filtro";
 }
 
 function setDeckFilterMode(deckName, mode) {
@@ -1575,7 +1575,7 @@ async function requestLiveConnection(hostId) {
     || viewerPeerId === hostId) return;
   if (viewerPeerId && viewerPeerId !== hostId) closeViewerConnection();
   viewerPeerId = hostId;
-  setMessage(roomNotice, "A ligar à mesa DJ…");
+  setMessage(roomNotice, "Conectando à mesa DJ…");
   try {
     await sendRoomSignal({ type: "join", from: localPeerId, to: hostId });
   } catch (error) {
@@ -1600,12 +1600,12 @@ async function createHostPeer(viewerId) {
         from: localPeerId,
         to: viewerId,
         candidate: event.candidate.toJSON()
-      }).catch((error) => reportError(error, roomNotice, "Falha ao enviar ligação"));
+      }).catch((error) => reportError(error, roomNotice, "Falha ao enviar conexão"));
     }
   };
   connection.onconnectionstatechange = () => {
     if (connection.connectionState === "connected") {
-      setMessage(roomNotice, "Estás ao vivo. O som da mesa está a chegar aos espectadores.", "success");
+      setMessage(roomNotice, "Você está ao vivo. O som da mesa está a chegar aos espectadores.", "success");
     }
     if (["failed", "closed"].includes(connection.connectionState)) hostPeers.delete(viewerId);
   };
@@ -1643,7 +1643,7 @@ function renderRemoteMedia() {
     video.play().then(() => {
       updateLiveListenerControls();
     }).catch(() => {
-      setMessage(roomNotice, "A emissão chegou. Usa o botão «Ouvir em direto» para começar a ouvir.");
+      setMessage(roomNotice, "A transmissão chegou. Use o botão «Ouvir ao vivo» para começar a ouvir.");
       updateLiveListenerControls();
     });
   } else {
@@ -1654,12 +1654,12 @@ function renderRemoteMedia() {
     audio.hidden = false;
     audio.volume = volume;
     streamPlaceholder.hidden = false;
-    $("#stageMessage").textContent = "A mesa está ligada. Usa os controlos abaixo para ouvir.";
+    $("#stageMessage").textContent = "A mesa está ligada. Use os controlos abaixo para ouvir.";
     audio.play().then(() => {
       setMessage(roomNotice, "Ligado à mesa DJ.", "success");
       updateLiveListenerControls();
     }).catch(() => {
-      setMessage(roomNotice, "A emissão chegou. Usa o botão «Ouvir em direto» para começar a ouvir.");
+      setMessage(roomNotice, "A transmissão chegou. Use o botão «Ouvir ao vivo» para começar a ouvir.");
       updateLiveListenerControls();
     });
   }
@@ -1701,7 +1701,7 @@ async function handleRoomSignal(payload) {
     && payload.to === localPeerId && payload.from === activeHostPeerId) {
     wasRemovedFromLive = true;
     closeViewerConnection();
-    setMessage(roomNotice, "Foste retirado desta emissão. Podes voltar a ouvir numa próxima emissão.");
+    setMessage(roomNotice, "Foste retirado desta transmissão. Você pode voltar a ouvir numa próxima transmissão.");
     return;
   }
   if (localHost && payload.type === "join" && payload.to === localPeerId) {
@@ -1761,7 +1761,7 @@ async function handleRoomSignal(payload) {
       };
       connection.onconnectionstatechange = () => {
         if (connection.connectionState === "failed") {
-          setMessage(roomNotice, "A ligação caiu. A tentar ligar novamente…", "error");
+          setMessage(roomNotice, "A conexão caiu. Tentando conectar novamente…", "error");
           closeViewerConnection();
           if (djLive && activeHostPeerId) {
             window.setTimeout(() => {
@@ -1803,7 +1803,7 @@ async function handleRoomSignal(payload) {
 async function startDjLive() {
   if (!requireRemoteAdmin()) return;
   if (djLive && !hostingLive) throw new Error("Já existe uma live ativa na sala.");
-  if (!roomChannelReady) throw new Error("A sala ainda está a estabelecer ligação ao Supabase Realtime.");
+  if (!roomChannelReady) throw new Error("A sala ainda está a estabelecer conexão com o Supabase Realtime.");
   if (typeof RTCPeerConnection === "undefined") throw new Error("Este navegador não suporta WebRTC para transmitir a live.");
   ensureAudioGraph();
   await audioContext.resume().catch((error) => {
@@ -1812,7 +1812,7 @@ async function startDjLive() {
   const hasPlayingDeck = Object.values(audioDecks).some(({ audio }) => !audio.paused);
   if (!hasPlayingDeck && playlist.length) await startAutoDj();
   if (!Object.values(audioDecks).some(({ audio }) => !audio.paused)) {
-    throw new Error("Escolhe uma música ou adiciona faixas à playlist antes de entrar ao vivo.");
+    throw new Error("Escolha uma música ou adicione faixas à playlist antes de entrar ao vivo.");
   }
   const { error } = await client.from("live_settings").update({
     is_live: true,
@@ -1859,7 +1859,7 @@ async function startDjLive() {
   if (signalingError) {
     reportError(signalingError, roomNotice, "Live ligada, mas o sinal ao vivo falhou");
   } else {
-    setMessage(roomNotice, "Estás ao vivo. A sala já pode receber espectadores.", "success");
+    setMessage(roomNotice, "Você está ao vivo. A sala já pode receber espectadores.", "success");
   }
 }
 
@@ -1890,7 +1890,7 @@ async function stopDjLive() {
   if (error) throw error;
   await logAdminAction("Terminou a live", {});
   if (autoDj) {
-    $("#autoDjStatus").textContent = `Localmente: ${currentTrackState().title} · entra ao vivo para transmitir`;
+    $("#autoDjStatus").textContent = `Localmente: ${currentTrackState().title} · entre ao vivo para transmitir`;
   }
   if (signalingError) {
     reportError(signalingError, roomNotice, "A live terminou, mas alguns espectadores podem demorar a desligar");
@@ -1974,7 +1974,7 @@ function removeChatMessage(messageId) {
   if (!count) {
     const empty = document.createElement("li");
     empty.className = "chat-empty";
-    empty.textContent = "Ainda não há mensagens. Sê o primeiro a escrever.";
+    empty.textContent = "Ainda não há mensagens. Seja o primeiro a escrever.";
     chatMessages.append(empty);
   }
   $("#chatCount").textContent = `${count} mensagens`;
@@ -1990,7 +1990,7 @@ async function loadChatHistory() {
   if (!data.length) {
     const empty = document.createElement("li");
     empty.className = "chat-empty";
-    empty.textContent = "Ainda não há mensagens. Sê o primeiro a escrever.";
+    empty.textContent = "Ainda não há mensagens. Seja o primeiro a escrever.";
     chatMessages.append(empty);
     $("#chatCount").textContent = "0 mensagens";
     return;
@@ -2005,7 +2005,7 @@ async function sendChatMessage(event) {
     return;
   }
   if (!client || !currentUser || !currentProfile) {
-    setMessage(chatNotice, "Entra com Google para mandar mensagens.", "error");
+    setMessage(chatNotice, "Entre com Google para mandar mensagens.", "error");
     return;
   }
   const message = chatInput.value.trim();
@@ -2076,7 +2076,7 @@ function showRadioReaction(emoji) {
 
 async function sendRadioReaction(emoji) {
   const now = Date.now();
-  if (now - lastReactionAt < 800) throw new Error("Espera um instante antes de enviar outra reação.");
+  if (now - lastReactionAt < 800) throw new Error("Aguarde um instante antes de enviar outra reação.");
   if (!liveRoomChannel || !roomChannelReady) {
     throw new Error("A sala de reações ainda não está ligada.");
   }
@@ -2139,7 +2139,7 @@ async function checkAdmin() {
     if (usernameError && isMissingSchemaObject(usernameError, "dj_current_username")) {
       activeDjSelect.disabled = false;
       refreshCustomSelect(activeDjSelect);
-      identityNotice = "Acesso autorizado. Escolhe o DJ ao comando; a identificação automática precisa da migração Supabase atualizada.";
+      identityNotice = "Acesso autorizado. Escolha o DJ ao comando; a identificação automática precisa da migração Supabase atualizada.";
     } else {
       if (usernameError) throw usernameError;
       const persona = username === "dj_slash" ? "DJ Slash" : username === "dj_dario" ? "DJ Dario" : "";
@@ -2150,7 +2150,7 @@ async function checkAdmin() {
         localStorage.setItem(activeDjStorageKey, persona);
       } else {
         activeDjSelect.disabled = false;
-        identityNotice = "Esta conta ainda não tem o utilizador dj_dario ou dj_slash associado; escolhe o DJ ao comando.";
+        identityNotice = "Esta conta ainda não tem o usuário dj_dario ou dj_slash associado; escolha o DJ ao comando.";
       }
     }
   } else {
@@ -2208,7 +2208,7 @@ async function handleSession(session) {
     await checkAdmin();
     await loadChatHistory();
   } catch (error) {
-    reportError(error, connectionMessage, "Falha ao carregar a tua conta");
+    reportError(error, connectionMessage, "Falha ao carregar a sua conta");
     throw error;
   }
 }
@@ -2234,7 +2234,7 @@ async function signInWithGoogle() {
     return;
   }
   if (!await isAuthProviderEnabled("google")) {
-    setConnection("O início de sessão com Google está desativado no Supabase. Ativa Google em Authentication → Sign In / Providers e adiciona as credenciais OAuth.", "error");
+    setConnection("O início de sessão com Google está desativado no Supabase. Ative Google em Authentication → Sign In / Providers e adicione as credenciais OAuth.", "error");
     return;
   }
   const authOptions = {
@@ -2246,7 +2246,7 @@ async function signInWithGoogle() {
     : await client.auth.signInWithOAuth(authOptions);
   if (error) {
     if (error.code === "validation_failed" && error.message.toLowerCase().includes("unsupported provider")) {
-      setConnection("O início de sessão com Google ainda não está ativado no Supabase. Ativa Authentication → Sign In / Providers → Google e configura as credenciais OAuth.", "error");
+      setConnection("O início de sessão com Google ainda não está ativado no Supabase. Ative Authentication → Sign In / Providers → Google e configura as credenciais OAuth.", "error");
       return;
     }
     setConnection(`Não foi possível iniciar sessão com Google: ${error.message}`, "error");
@@ -2282,7 +2282,7 @@ async function saveProfile(event) {
   if (!client || !currentUser) return;
   const displayName = $("#displayName").value.trim();
   if (!displayName || displayName.length > 32) {
-    setProfileMessage("Escolhe um nome com 1 a 32 caracteres.", "error");
+    setProfileMessage("Escolha um nome com 1 a 32 caracteres.", "error");
     return;
   }
 
@@ -2298,7 +2298,7 @@ async function saveProfile(event) {
     if (photoFile) {
       const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
       if (!allowedTypes.includes(photoFile.type) || photoFile.size > 5 * 1024 * 1024) {
-        throw new Error("Escolhe uma imagem PNG, JPG ou WebP com até 5 MB.");
+        throw new Error("Escolha uma imagem PNG, JPG ou WebP com até 5 MB.");
       }
       const photoPath = `${currentUser.id}/profile-avatar`;
       const { error: uploadError } = await client.storage.from("avatars").upload(photoPath, photoFile, {
@@ -2327,7 +2327,7 @@ async function saveProfile(event) {
     });
     setProfileMessage("Perfil guardado.", "success");
   } catch (error) {
-    reportError(error, profileNotice, "Não foi possível guardar o perfil");
+    reportError(error, profileNotice, "Não foi possível salvar o perfil");
   }
 }
 
@@ -2440,7 +2440,7 @@ async function loadPublicHistory() {
     const title = document.createElement("strong");
     title.textContent = entry.track_title;
     const meta = document.createElement("span");
-    meta.textContent = `${entry.dj_name || "DJ"} · ${new Date(entry.played_at).toLocaleString("pt-PT")}`;
+    meta.textContent = `${entry.dj_name || "DJ"} · ${new Date(entry.played_at).toLocaleString("pt-BR")}`;
     item.append(title, meta);
     return item;
   }), "Ainda não há músicas registadas.");
@@ -2579,7 +2579,7 @@ function renderAudience(state) {
     const kind = document.createElement("span");
     kind.className = "audience-member-type";
     kind.textContent = blockedAudienceKeys.has(key)
-      ? "Retirado desta emissão"
+      ? "Retirado desta transmissão"
       : member.is_authenticated && bannedUserIds.has(member.user_id)
         ? "Conta bloqueada"
         : member.is_authenticated ? "Conta ligada" : "Sem sessão";
@@ -2664,7 +2664,7 @@ function subscribeToLiveRoom() {
     .on("broadcast", { event: "signal" }, ({ payload }) => {
       roomSignalQueue = roomSignalQueue
         .then(() => handleRoomSignal(payload))
-        .catch((error) => reportError(error, roomNotice, "Falha na ligação ao vivo"));
+        .catch((error) => reportError(error, roomNotice, "Falha na conexão com o vivo"));
     })
     .on("broadcast", { event: "radio-reaction" }, ({ payload }) => {
       if (payload && ["🔥", "❤️", "🎶"].includes(payload.emoji)) showRadioReaction(payload.emoji);
@@ -2688,14 +2688,14 @@ function subscribeToLiveRoom() {
         if (wasRemovedFromLive) {
           djLive = true;
           renderLiveState(true);
-          setMessage(roomNotice, "Foste retirado desta emissão. Podes voltar a ouvir numa próxima emissão.");
+          setMessage(roomNotice, "Foste retirado desta transmissão. Você pode voltar a ouvir numa próxima transmissão.");
           return;
         }
         if (!djLive) {
           djLive = true;
           renderLiveState(true);
         }
-        requestLiveConnection(host.peer_id).catch((error) => reportError(error, roomNotice, "Não foi possível ligar à live"));
+        requestLiveConnection(host.peer_id).catch((error) => reportError(error, roomNotice, "Não foi possível conectar à live"));
       } else {
         wasRemovedFromLive = false;
         activeHostUserId = null;
@@ -2753,7 +2753,7 @@ async function handleAuthStateChange(session) {
 function populateDeckSelects() {
   Object.entries(audioDecks).forEach(([deckName, { select }]) => {
     const currentValue = select.value;
-    select.replaceChildren(new Option("Escolhe uma faixa", ""));
+    select.replaceChildren(new Option("Escolha uma faixa", ""));
     tracks.forEach((track) => select.add(new Option(track.title, track.id)));
     if (tracks.some((track) => track.id === currentValue)) select.value = currentValue;
     renderDeckTrackPicker(deckName);
@@ -2767,7 +2767,7 @@ function renderDeckTrackPicker(deckName) {
   const label = $(`#deck${deckName}SelectLabel`);
   const query = search.value.trim().toLocaleLowerCase();
   const selectedTrack = tracks.find((track) => track.id === deck.select.value);
-  label.textContent = selectedTrack ? selectedTrack.title : "Escolhe uma faixa";
+  label.textContent = selectedTrack ? selectedTrack.title : "Escolha uma faixa";
   list.replaceChildren();
 
   const visibleTracks = tracks.filter((track) => track.title.toLocaleLowerCase().includes(query));
@@ -2847,7 +2847,7 @@ function createTrackItem(track, { canAdd = false, inPlaylist = false } = {}) {
       makeActionButton("Adicionar", () => addToPlaylist(track), "Adicionar à playlist")
     );
     actions.append(
-      makeActionButton("Offline", () => cacheTrack(track), "Descarregar para utilização offline")
+      makeActionButton("Offline", () => cacheTrack(track), "Descarregar para uso offline")
     );
     actions.append(
       makeActionButton("Remover", () => archiveTrack(track), "Remover da biblioteca")
@@ -2870,7 +2870,7 @@ function beginTrackEdit(track) {
   $("#trackBpmInput").value = track.bpm || "";
   $("#trackArtworkInput").value = track.artwork_url || "";
   $("#trackFileInput").required = false;
-  $("#saveTrackButton").textContent = "Guardar alterações";
+  $("#saveTrackButton").textContent = "Salvar alterações";
   $("#cancelTrackEditButton").hidden = false;
   $("#trackTitleInput").focus();
   $("#uploadForm").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -2882,7 +2882,7 @@ function resetTrackEditor() {
   $("#trackFileInput").required = true;
   $("#saveTrackButton").textContent = "Enviar música";
   $("#cancelTrackEditButton").hidden = true;
-  trackDropZone.querySelector("span").textContent = "Escolhe áudio para guardar na biblioteca partilhada";
+  trackDropZone.querySelector("span").textContent = "Escolha áudio para salvar na biblioteca partilhada";
 }
 
 function makeActionButton(label, action, ariaLabel) {
@@ -2905,7 +2905,7 @@ function renderEmptyList(container, text) {
 
 function renderLibrary() {
   if (!tracks.length) {
-    renderEmptyList(trackLibrary, "Ainda não há faixas disponíveis. Envia ficheiros de áudio pelo painel quando estiveres ligado.");
+    renderEmptyList(trackLibrary, "Ainda não há faixas disponíveis. Envie arquivos de áudio pelo painel quando estiveres ligado.");
     return;
   }
   const canManage = Boolean(client && currentUser && isAdmin && navigator.onLine);
@@ -2920,7 +2920,7 @@ function renderPlaylist() {
     const cell = document.createElement("td");
     cell.className = "playlist-empty";
     cell.colSpan = 5;
-    cell.textContent = "Adiciona músicas da biblioteca para montar a fila do Auto DJ.";
+    cell.textContent = "Adicione músicas da biblioteca para montar a fila do Auto DJ.";
     row.append(cell);
     playlistList.replaceChildren(row);
     return;
@@ -3067,7 +3067,7 @@ async function loadAdminHistory() {
   if (!rows.length) {
     renderEmptyList(adminHistory, "As ações administrativas e músicas tocadas aparecerão aqui.");
     if (legacyPlaybackSchema) {
-      setAdminMessage("Histórico antigo carregado. Executa o schema.sql atualizado para guardar o DJ em novas reproduções.", "error");
+      setAdminMessage("Histórico antigo carregado. Executa o schema.sql atualizado para salvar o DJ em novas reproduções.", "error");
     }
     return;
   }
@@ -3089,7 +3089,7 @@ async function loadAdminHistory() {
     return item;
   }));
   if (legacyPlaybackSchema) {
-    setAdminMessage("Histórico antigo carregado. Executa o schema.sql atualizado para guardar o DJ em novas reproduções.", "error");
+    setAdminMessage("Histórico antigo carregado. Executa o schema.sql atualizado para salvar o DJ em novas reproduções.", "error");
   }
 }
 
@@ -3216,19 +3216,19 @@ async function loadDjAdmins() {
     const identity = document.createElement("span");
     identity.textContent = admin.email;
     const username = document.createElement("small");
-    username.textContent = admin.username || "Sem nome de utilizador";
+    username.textContent = admin.username || "Sem nome de usuário";
     identity.append(username);
     const edit = document.createElement("button");
     edit.type = "button";
     edit.dataset.editDjAdmin = admin.email;
     edit.dataset.currentDjUsername = admin.username || "";
-    edit.textContent = "Editar utilizador";
+    edit.textContent = "Editar usuário";
     const remove = document.createElement("button");
     remove.type = "button";
     remove.dataset.removeDjAdmin = admin.email;
     remove.textContent = "Revogar";
     remove.disabled = admin.email.toLowerCase() === signedInEmail;
-    remove.title = remove.disabled ? "Não podes revogar a conta que está nesta sessão." : "Revogar acesso DJ";
+    remove.title = remove.disabled ? "Não você pode revogar a conta que está nesta sessão." : "Revogar acesso DJ";
     item.append(identity, edit, remove);
     return item;
   }));
@@ -3335,7 +3335,7 @@ async function saveDjSchedule(event) {
   const startsAt = $("#scheduleStart").value;
   const endsAt = $("#scheduleEnd").value;
   if (!showTitle || !startsAt || !endsAt || startsAt >= endsAt) {
-    throw new Error("Preenche o programa e escolhe um horário final posterior ao inicial.");
+    throw new Error("Preenche o programa e escolha um horário final posterior ao inicial.");
   }
   const entry = {
     show_title: showTitle,
@@ -3400,7 +3400,7 @@ async function saveUserBan(event) {
     logAdminAction("Bloqueou uma conta", { user_id: userId, reason, duration })
   ]);
   await loadChatHistory();
-  setAdminMessage("Conta bloqueada para o chat; a ligação ativa à transmissão foi removida quando possível.", "success");
+  setAdminMessage("Conta bloqueada para o chat; a conexão ativa à transmissão foi removida quando possível.", "success");
 }
 
 async function revokeUserBan(banId) {
@@ -3421,7 +3421,7 @@ async function addDjAdmin(event) {
   const email = $("#djAdminEmail").value.trim().toLowerCase();
   const username = $("#djAdminUsername").value.trim().toLowerCase();
   if (!/^[a-z0-9_]{2,32}$/.test(username)) {
-    setAdminMessage("O utilizador DJ deve ter 2 a 32 letras, números ou sublinhados.", "error");
+    setAdminMessage("O usuário DJ deve ter 2 a 32 letras, números ou sublinhados.", "error");
     return;
   }
   const { error } = await client.from("dj_admins").insert({ email, username });
@@ -3452,14 +3452,14 @@ async function revokeDjAdmin(email) {
 
 async function editDjAdmin(email, currentUsername) {
   if (!requireRemoteAdmin()) return;
-  const username = await window.sitePrompt("Introduz o novo utilizador DJ (2 a 32 letras, números ou _).", currentUsername, {
-    title: "Editar utilizador DJ",
-    inputLabel: "Novo utilizador DJ"
+  const username = await window.sitePrompt("Introduz o novo usuário DJ (2 a 32 letras, números ou _).", currentUsername, {
+    title: "Editar usuário DJ",
+    inputLabel: "Novo usuário DJ"
   });
   if (username === null) return;
   const normalizedUsername = username.trim().toLowerCase();
   if (!/^[a-z0-9_]{2,32}$/.test(normalizedUsername)) {
-    throw new Error("O utilizador deve ter 2 a 32 letras, números ou sublinhados.");
+    throw new Error("O usuário deve ter 2 a 32 letras, números ou sublinhados.");
   }
   const { error } = await client.from("dj_admins")
     .update({ username: normalizedUsername })
@@ -3467,9 +3467,9 @@ async function editDjAdmin(email, currentUsername) {
   if (error) throw error;
   await Promise.all([
     loadDjAdmins(),
-    logAdminAction("Alterou o utilizador de uma conta DJ", { email, username: normalizedUsername })
+    logAdminAction("Alterou o usuário de uma conta DJ", { email, username: normalizedUsername })
   ]);
-  setAdminMessage("Utilizador DJ atualizado.", "success");
+  setAdminMessage("Usuário DJ atualizado.", "success");
 }
 
 async function logAdminAction(action, details) {
@@ -3509,7 +3509,7 @@ function getAudioMimeType(file) {
 
 async function loadLocalAudioFile(deckName, file) {
   if (!getAudioMimeType(file)) {
-    throw new Error("Escolhe um áudio MP3, WAV, M4A, AAC, OGG ou FLAC.");
+    throw new Error("Escolha um áudio MP3, WAV, M4A, AAC, OGG ou FLAC.");
   }
   if (autoDj) stopAutoDj();
   const title = file.name.replace(/\.[^.]+$/, "") || file.name;
@@ -3556,24 +3556,24 @@ async function saveTrack(event) {
     resetTrackEditor();
     setMessage($("#uploadNotice"), metadataSaved
       ? "Dados da faixa atualizados."
-      : "Título atualizado; aplica a migração de funcionalidades públicas para guardar BPM e capa.",
+      : "Título atualizado; aplica a migração de funcionalidades públicas para salvar BPM e capa.",
     metadataSaved ? "success" : "error");
     return;
   }
   const file = $("#trackFileInput").files[0];
   if (!file) {
-    setMessage($("#uploadNotice"), "Escolhe um ficheiro de áudio.", "error");
+    setMessage($("#uploadNotice"), "Escolha um arquivo de áudio.", "error");
     return;
   }
   const contentType = getAudioMimeType(file);
   if (!contentType || file.size > 100 * 1024 * 1024) {
-    setMessage($("#uploadNotice"), "Escolhe um áudio MP3, WAV, M4A, AAC, OGG ou FLAC com até 100 MB.", "error");
+    setMessage($("#uploadNotice"), "Escolha um áudio MP3, WAV, M4A, AAC, OGG ou FLAC com até 100 MB.", "error");
     return;
   }
   const title = (titleInput || file.name.replace(/\.[^.]+$/, "")).slice(0, 120);
   const safeFileName = file.name.replace(/[^\w.-]+/g, "_");
   const path = `${currentUser.id}/${crypto.randomUUID()}-${safeFileName}`;
-  setMessage($("#uploadNotice"), "A enviar a música para a biblioteca…");
+  setMessage($("#uploadNotice"), "Enviando a música para a biblioteca…");
   try {
     const { error: uploadError } = await client.storage.from("tracks").upload(path, file, {
       contentType,
@@ -3696,7 +3696,7 @@ async function getTrackSource(track) {
   }
   if (!client || !isAdmin) {
     if (cached) return URL.createObjectURL(cached.blob);
-    throw new Error("A faixa não está guardada offline e o painel está sem ligação.");
+    throw new Error("A faixa não está guardada offline e o painel está sem conexão.");
   }
   const { data, error } = await client.storage.from("tracks").createSignedUrl(track.object_path, 3600);
   if (error) {
@@ -3708,13 +3708,13 @@ async function getTrackSource(track) {
 
 async function cacheTrack(track) {
   if (!requireRemoteAdmin()) return;
-  setAdminMessage(`A descarregar “${track.title}” para este navegador…`);
+  setAdminMessage(`Baixando “${track.title}” para este navegador…`);
   try {
     const source = await getTrackSource(track);
     const response = await fetch(source);
     if (!response.ok) throw new Error(`Falha ao descarregar o áudio (HTTP ${response.status}).`);
     const blob = await response.blob();
-    if (!blob.type.startsWith("audio/")) throw new Error("O ficheiro descarregado não foi reconhecido como áudio.");
+    if (!blob.type.startsWith("audio/")) throw new Error("O arquivo descarregado não foi reconhecido como áudio.");
     await saveOfflineTrack({
       id: track.id,
       title: track.title,
@@ -3727,7 +3727,7 @@ async function cacheTrack(track) {
     });
     setAdminMessage(`“${track.title}” guardada neste navegador para o Auto DJ offline.`, "success");
   } catch (error) {
-    reportError(error, adminNotice, "Não foi possível descarregar para utilização offline");
+    reportError(error, adminNotice, "Não foi possível descarregar para uso offline");
   }
 }
 
@@ -3837,7 +3837,7 @@ function syncDeckToOther(deckName) {
   const deck = audioDecks[deckName];
   const otherDeck = audioDecks[deckName === "A" ? "B" : "A"];
   if (!deck.audio.src || !otherDeck.audio.src) {
-    throw new Error("Carrega uma faixa nos dois decks antes de sincronizar.");
+    throw new Error("Clique uma faixa nos dois decks antes de sincronizar.");
   }
   const targetBpm = Number(otherDeck.bpm.value) * otherDeck.audio.playbackRate;
   const targetRate = targetBpm / Number(deck.bpm.value);
@@ -3865,7 +3865,7 @@ function updateHotCueLabels(deckName) {
 
 async function setHotCue(deckName, cueIndex, event = {}) {
   const deck = audioDecks[deckName];
-  if (!deck.audio.src) throw new Error(`Carrega uma faixa no Deck ${deckName} primeiro.`);
+  if (!deck.audio.src) throw new Error(`Clique uma faixa no Deck ${deckName} primeiro.`);
   const cue = deck.hotCues[cueIndex];
   if (event.altKey && cue !== null) {
     deck.hotCues[cueIndex] = null;
@@ -3881,7 +3881,7 @@ async function setHotCue(deckName, cueIndex, event = {}) {
     await deck.audio.play().catch((error) => {
       throw getAudioPlaybackError(error);
     });
-    setAdminMessage(`A tocar a partir da CUE ${cueIndex + 1} · ${formatAudioTime(cue)}.`, "success");
+    setAdminMessage(`Tocando a partir da CUE ${cueIndex + 1} · ${formatAudioTime(cue)}.`, "success");
   }
   updateHotCueLabels(deckName);
   updateDeckDisplay(deckName);
@@ -3924,7 +3924,7 @@ async function triggerPerformancePad(deckName, padIndex, event) {
   }
   if (deck.padMode === "beatjump") {
     if (!deck.audio.src || !Number.isFinite(deck.audio.duration)) {
-      throw new Error(`Carrega uma faixa no Deck ${deckName} para usar Beat Jump.`);
+      throw new Error(`Clique uma faixa no Deck ${deckName} para usar Beat Jump.`);
     }
     const beatOffsets = [-16, -8, -4, -1, 1, 4, 8, 16];
     const beatDuration = 60 / (Number(deck.bpm.value) * deck.audio.playbackRate);
@@ -3973,7 +3973,7 @@ function applyPitchBend(deckName, direction) {
 
 function applyPlatterAction(deckName, action) {
   const deck = audioDecks[deckName];
-  if (!deck || !deck.audio.src) throw new Error(`Carrega uma faixa no Deck ${deckName} primeiro.`);
+  if (!deck || !deck.audio.src) throw new Error(`Clique uma faixa no Deck ${deckName} primeiro.`);
   window.clearTimeout(deck.brakeTimer);
   if (action === "backspin") {
     deck.audio.currentTime = Math.max(0, deck.audio.currentTime - 1.4);
@@ -4006,7 +4006,7 @@ function applyPlatterAction(deckName, action) {
 function setDeckLoopIn(deckName) {
   const deck = audioDecks[deckName];
   if (!deck.audio.src || !Number.isFinite(deck.audio.duration)) {
-    throw new Error(`Carrega uma faixa no Deck ${deckName} antes de marcar IN.`);
+    throw new Error(`Clique uma faixa no Deck ${deckName} antes de marcar IN.`);
   }
   deck.loopStart = deck.audio.currentTime;
   deck.loopInSet = true;
@@ -4035,7 +4035,7 @@ function setDeckLoopOut(deckName) {
 
 async function callDeckCue(deckName) {
   const deck = audioDecks[deckName];
-  if (!deck.audio.src) throw new Error(`Carrega uma faixa no Deck ${deckName} primeiro.`);
+  if (!deck.audio.src) throw new Error(`Clique uma faixa no Deck ${deckName} primeiro.`);
   if (deck.loopEnabled) {
     deck.audio.currentTime = deck.loopStart;
     if (deck.audio.paused) await playDeck(deckName);
@@ -4051,7 +4051,7 @@ async function callDeckCue(deckName) {
 
 function toggleDeckLoop(deckName) {
   const deck = audioDecks[deckName];
-  if (!deck.audio.src) throw new Error(`Carrega uma faixa no Deck ${deckName} primeiro.`);
+  if (!deck.audio.src) throw new Error(`Clique uma faixa no Deck ${deckName} primeiro.`);
   deck.loopEnabled = !deck.loopEnabled;
   if (deck.loopEnabled) {
     if (!(deck.loopInSet && deck.loopOutSet && deck.loopEnd > deck.loopStart)) {
@@ -4081,7 +4081,7 @@ async function toggleCueMonitor(deckName) {
   const deck = audioDecks[deckName];
   const cueAudio = cueAudioElements[deckName];
   const button = $(`#deck${deckName}Monitor`);
-  if (!deck.audio.src) throw new Error(`Carrega uma faixa no Deck ${deckName} primeiro.`);
+  if (!deck.audio.src) throw new Error(`Clique uma faixa no Deck ${deckName} primeiro.`);
   if (!cueAudio.paused) {
     cueAudio.pause();
     button.textContent = "Pré-escuta";
@@ -4099,7 +4099,7 @@ async function toggleCueMonitor(deckName) {
 async function chooseCueOutput(deckName) {
   if (!navigator.mediaDevices || !navigator.mediaDevices.selectAudioOutput
     || typeof cueAudioElements[deckName].setSinkId !== "function") {
-    throw new Error("A seleção de saída CUE não é suportada neste navegador. Usa a saída de áudio padrão.");
+    throw new Error("A seleção de saída CUE não é suportada neste navegador. Use a saída de áudio padrão.");
   }
   const device = await navigator.mediaDevices.selectAudioOutput();
   await cueAudioElements[deckName].setSinkId(device.deviceId);
@@ -4159,7 +4159,7 @@ async function setDeckTrack(deckName, track) {
   if (!deck || !track) return;
   const localFile = track.localFile;
   if (localFile && !getAudioMimeType(localFile)) {
-    throw new Error("Escolhe um ficheiro de áudio MP3, WAV, M4A, OGG ou FLAC.");
+    throw new Error("Escolha um arquivo de áudio MP3, WAV, M4A, OGG ou FLAC.");
   }
   const source = localFile ? URL.createObjectURL(localFile) : await getTrackSource(track);
   const previousObjectUrl = deck.audio.dataset.objectUrl;
@@ -4268,7 +4268,7 @@ async function playDeck(deckName, { fromAutoDj = false } = {}) {
   await prepareAudioPlayback();
   if (!deck.audio.src) {
     const track = tracks.find((entry) => entry.id === deck.select.value);
-    if (!track) throw new Error(`Escolhe uma faixa para o Deck ${deckName}.`);
+    if (!track) throw new Error(`Escolha uma faixa para o Deck ${deckName}.`);
     await setDeckTrack(deckName, track);
   }
   if (!autoDj) currentDeck = deckName;
@@ -4278,7 +4278,7 @@ async function playDeck(deckName, { fromAutoDj = false } = {}) {
     throw getAudioPlaybackError(error);
   }
   updateDeckDisplay(deckName);
-  $("#autoDjStatus").textContent = `${hostingLive ? "Ao vivo" : "Localmente"}: ${deck.title.textContent}${hostingLive ? "" : " · entra ao vivo para transmitir"}`;
+  $("#autoDjStatus").textContent = `${hostingLive ? "Ao vivo" : "Localmente"}: ${deck.title.textContent}${hostingLive ? "" : " · entre ao vivo para transmitir"}`;
   if (!autoDj && hostingLive) logDeckPlayback(deckName);
   announceDeck(deckName, true);
 }
@@ -4302,7 +4302,7 @@ async function startAutoDj() {
   $("#autoDjButtonLabel").textContent = "Parar Auto DJ";
   $("#autoDjButton .auto-play-icon").hidden = true;
   $("#autoDjButton .auto-pause-icon").hidden = false;
-  $("#autoDjStatus").textContent = `Localmente: ${firstTrack.title} · entra ao vivo para transmitir`;
+  $("#autoDjStatus").textContent = `Localmente: ${firstTrack.title} · entre ao vivo para transmitir`;
   logDeckPlayback(currentDeck, firstTrack);
 }
 
@@ -4320,7 +4320,7 @@ async function nextAutoDjTrack() {
     audioDecks[oldDeck].audio.pause();
     applyMixer();
   }, 1900);
-  $("#autoDjStatus").textContent = `${hostingLive ? "Ao vivo" : "Localmente"}: ${nextTrack.title}${hostingLive ? "" : " · entra ao vivo para transmitir"}`;
+  $("#autoDjStatus").textContent = `${hostingLive ? "Ao vivo" : "Localmente"}: ${nextTrack.title}${hostingLive ? "" : " · entre ao vivo para transmitir"}`;
   logDeckPlayback(nextDeck, nextTrack);
 }
 
@@ -4426,7 +4426,7 @@ async function loadLocalRecordings() {
     const item = document.createElement("li");
     item.className = "local-recording-item";
     const title = document.createElement("strong");
-    title.textContent = `Emissão · ${new Date(recording.created_at).toLocaleString("pt-PT")}`;
+    title.textContent = `Transmissão · ${new Date(recording.created_at).toLocaleString("pt-BR")}`;
     const player = document.createElement("audio");
     player.controls = true;
     player.preload = "none";
@@ -4448,14 +4448,14 @@ async function loadLocalRecordings() {
 
 async function toggleEmissionRecording() {
   if (!isAdmin || !hostingLive) {
-    throw new Error("A gravação da emissão só pode começar enquanto um DJ autorizado está ao vivo.");
+    throw new Error("A gravação da transmissão só pode começar enquanto um DJ autorizado está ao vivo.");
   }
   if (recorder && recorder.state !== "inactive") {
     recorder.stop();
     return;
   }
   if (!window.MediaRecorder || !mixDestination) {
-    throw new Error("Este navegador não suporta gravar o áudio da emissão.");
+    throw new Error("Este navegador não suporta gravar o áudio da transmissão.");
   }
   const preferredType = "audio/webm;codecs=opus";
   const options = MediaRecorder.isTypeSupported(preferredType) ? { mimeType: preferredType } : {};
@@ -4473,16 +4473,16 @@ async function toggleEmissionRecording() {
     saveOfflineRecording({ created_at: createdAt, blob })
       .then(loadLocalRecordings)
       .then(() => setMessage($("#recordingStatus"), "Gravação guardada neste dispositivo.", "success"))
-      .catch((error) => reportError(error, $("#recordingStatus"), "Não foi possível guardar a gravação"));
+      .catch((error) => reportError(error, $("#recordingStatus"), "Não foi possível salvar a gravação"));
     recordingChunks = [];
     recorder = null;
-    $("#recordMixButton").textContent = "Gravar emissão";
+    $("#recordMixButton").textContent = "Gravar transmissão";
     $("#recordMixButton").classList.remove("is-active");
   }, { once: true });
   recorder.start(1000);
   $("#recordMixButton").textContent = "Parar gravação";
   $("#recordMixButton").classList.add("is-active");
-  setMessage($("#recordingStatus"), "A gravar o áudio da emissão. A gravação fica apenas neste navegador.");
+  setMessage($("#recordingStatus"), "Gravando o áudio da transmissão. A gravação fica apenas neste navegador.");
 }
 
 function stopEmissionRecording() {
@@ -4977,7 +4977,7 @@ function buildPhysicalConsole() {
   masterCueButton.textContent = "MASTER CUE ON";
   masterCueButton.setAttribute("aria-pressed", "true");
   masterCueButton.classList.add("is-active");
-  masterCueButton.title = "Alterna apenas a monitorização local; não altera o áudio enviado aos ouvintes.";
+  masterCueButton.title = "Alterna apenas a monitoramento local; não altera o áudio enviado aos ouvintes.";
   const consoleHeading = document.createElement("div");
   consoleHeading.className = "mixer-console-heading";
   const mixerTitle = mixer.querySelector(".mixer-center-title");
@@ -5098,7 +5098,7 @@ function wireDeck(deckName) {
   });
   $(`#deck${deckName}Pause`).addEventListener("click", () => {
     if (!deck.audio.src) {
-      reportError(new Error(`Carrega uma faixa no Deck ${deckName} primeiro.`), adminNotice, "CUE indisponível");
+      reportError(new Error(`Clique uma faixa no Deck ${deckName} primeiro.`), adminNotice, "CUE indisponível");
       return;
     }
     if (deck.hotCues[0] === null) {
@@ -5152,7 +5152,7 @@ function wireDeck(deckName) {
   });
   $(`#deck${deckName}LoopCall`).addEventListener("click", () => {
     if (!deck.loopEnabled) {
-      reportError(new Error("Ativa primeiro o loop para chamar o ponto IN."), adminNotice, `Loop Deck ${deckName}`);
+      reportError(new Error("Ative primeiro o loop para chamar o ponto IN."), adminNotice, `Loop Deck ${deckName}`);
       return;
     }
     deck.audio.currentTime = deck.loopStart;
@@ -5189,7 +5189,7 @@ function wireDeck(deckName) {
     deckElement.classList.remove("is-file-dragging");
     const file = [...event.dataTransfer.files].find((entry) => getAudioMimeType(entry));
     if (!file) {
-      setAdminMessage("Arrasta um ficheiro de áudio MP3, WAV, M4A, AAC, OGG ou FLAC para o deck.", "error");
+      setAdminMessage("Arrasta um arquivo de áudio MP3, WAV, M4A, AAC, OGG ou FLAC para o deck.", "error");
       return;
     }
     loadLocalAudioFile(deckName, file)
@@ -5214,7 +5214,7 @@ function wireDeck(deckName) {
   });
   deck.audio.addEventListener("error", () => {
     if (deck.audio.dataset.localFile !== "true") return;
-    setAdminMessage("O navegador não conseguiu reproduzir este ficheiro. Tenta MP3, WAV, M4A ou OGG.", "error");
+    setAdminMessage("O navegador não conseguiu reproduzir este arquivo. Tente MP3, WAV, M4A ou OGG.", "error");
   });
   deck.audio.addEventListener("pause", () => {
     updateDeckDisplay(deckName);
@@ -5244,18 +5244,18 @@ function updateNetworkState() {
   $("#offlineState").textContent = offline ? "OFFLINE" : "ONLINE";
   $("#offlineState").classList.toggle("is-offline", offline);
   if (offline) {
-    setConnection("Sem ligação à Internet. O Auto DJ só consegue reproduzir músicas descarregadas neste navegador.", "error");
+    setConnection("Sem conexão à Internet. O Auto DJ só consegue reproduzir músicas descarregadas neste navegador.", "error");
     restoreOfflinePlaylist();
   } else if (client) {
-    setConnection("Ligação à Internet disponível. A restabelecer ligação à base de dados…");
+    setConnection("Conexão à Internet disponível. Restabelecendo conexão à banco de dados…");
     client.auth.getSession().then(({ data, error }) => {
       if (error) throw error;
       return handleSession(data.session);
     }).then(() => {
       return syncOfflinePlaybackLogs();
     }).then(() => {
-      setConnection("Ligado ao chat, à lista de reprodução e à base de dados.", "success");
-    }).catch((error) => reportError(error, connectionMessage, "Falha ao restabelecer a ligação ao Supabase"));
+      setConnection("Ligado ao chat, à lista de reprodução e à banco de dados.", "success");
+    }).catch((error) => reportError(error, connectionMessage, "Falha ao restabelecer a conexão com o Supabase"));
   }
 }
 
@@ -5263,7 +5263,7 @@ async function initializeOnline() {
   const url = config.supabaseUrl || "";
   const key = config.supabaseAnonKey || "";
   if (!window.supabase || !url.startsWith("https://") || key.length < 20 || key.includes("YOUR_")) {
-    setConnection("O Supabase ainda não está configurado. Consulta SETUP.md para ativar o início de sessão com Google, os DJs, a emissão, o chat e a biblioteca.", "error");
+    setConnection("O Supabase ainda não está configurado. Consulta SETUP.md para ativar o início de sessão com Google, os DJs, a transmissão, o chat e a biblioteca.", "error");
     $("#chatInput").disabled = true;
     $("#chatForm").querySelector(".chat-submit").disabled = true;
     emojiToggle.disabled = true;
@@ -5295,7 +5295,7 @@ async function initializeOnline() {
   } catch (error) {
     const migrationHint = getAdminToolsMigrationHint(error);
     if (migrationHint) setConnection(migrationHint, "error");
-    else reportError(error, connectionMessage, "Falha ao ligar ao Supabase");
+    else reportError(error, connectionMessage, "Falha ao conectar ao Supabase");
     await restoreOfflinePlaylist();
   }
 }
@@ -5308,7 +5308,7 @@ chatForm.addEventListener("submit", sendChatMessage);
 profileForm.addEventListener("submit", saveProfile);
 $("#liveSettingsForm").addEventListener("submit", saveStreamSettings);
 $("#uploadForm").addEventListener("submit", (event) => {
-  saveTrack(event).catch((error) => reportError(error, $("#uploadNotice"), "Não foi possível guardar a faixa"));
+  saveTrack(event).catch((error) => reportError(error, $("#uploadNotice"), "Não foi possível salvar a faixa"));
 });
 $("#cancelTrackEditButton").addEventListener("click", resetTrackEditor);
 $("#djAdminList").addEventListener("click", (event) => {
@@ -5324,7 +5324,7 @@ $("#songRequestForm").addEventListener("submit", (event) => {
   submitSongRequest(event).catch((error) => reportError(error, $("#songRequestNotice"), "Não foi possível enviar o pedido"));
 });
 $("#djScheduleForm").addEventListener("submit", (event) => {
-  saveDjSchedule(event).catch((error) => reportError(error, adminNotice, "Não foi possível guardar o horário"));
+  saveDjSchedule(event).catch((error) => reportError(error, adminNotice, "Não foi possível salvar o horário"));
 });
 $("#adminScheduleList").addEventListener("click", (event) => {
   if (!(event.target instanceof Element)) return;
@@ -5366,9 +5366,9 @@ $("#liveListenerToggle").addEventListener("click", () => {
   Promise.resolve(action)
     .then(() => {
       updateLiveListenerControls();
-      setMessage(roomNotice, media.paused ? "A emissão está em pausa." : "A ouvir a emissão em direto.", "success");
+      setMessage(roomNotice, media.paused ? "A transmissão está em pausa." : "Ouvindo a transmissão ao vivo.", "success");
     })
-    .catch((error) => reportError(error, roomNotice, "Não foi possível controlar a emissão"));
+    .catch((error) => reportError(error, roomNotice, "Não foi possível controlar a transmissão"));
 });
 $("#liveListenerVolume").addEventListener("input", (event) => {
   const volume = Number(event.currentTarget.value);
@@ -5558,14 +5558,14 @@ trackDropZone.addEventListener("drop", (event) => {
   trackDropZone.classList.remove("is-dragging");
   const file = [...event.dataTransfer.files].find((entry) => getAudioMimeType(entry));
   if (!file) {
-    setMessage($("#uploadNotice"), "Arrasta um ficheiro de áudio válido (MP3, WAV, M4A, OGG ou FLAC).", "error");
+    setMessage($("#uploadNotice"), "Arrasta um arquivo de áudio válido (MP3, WAV, M4A, OGG ou FLAC).", "error");
     return;
   }
   const transfer = new DataTransfer();
   transfer.items.add(file);
   trackFileInput.files = transfer.files;
   trackDropZone.querySelector("span").textContent = `Selecionado: ${file.name}`;
-  setMessage($("#uploadNotice"), "Ficheiro pronto para guardar na biblioteca partilhada.");
+  setMessage($("#uploadNotice"), "Arquivo pronto para salvar na biblioteca partilhada.");
 });
 trackFileInput.addEventListener("change", () => {
   const file = trackFileInput.files[0];
@@ -5627,7 +5627,7 @@ document.querySelectorAll("[data-eq-preset]").forEach((button) => {
     try {
       toggleDeckEqPreset(deckName, presetName);
     } catch (error) {
-      reportError(error, adminNotice, "Predefinição sonora indisponível");
+      reportError(error, adminNotice, "Padrão sonora indisponível");
     }
   });
 });

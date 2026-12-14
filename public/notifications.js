@@ -42,17 +42,17 @@
     const label = getFieldLabel(field);
     const validity = field.validity;
     if (validity.valueMissing) {
-      return field.type === "file" ? `Seleciona um ficheiro para «${label}».` : `Preenche o campo «${label}».`;
+      return field.type === "file" ? `Selecione um arquivo para «${label}».` : `Preenche o campo «${label}».`;
     }
     if (validity.typeMismatch && field.type === "email") return `Introduz um endereço de e-mail válido em «${label}».`;
-    if (validity.typeMismatch && field.type === "url") return `Introduz uma ligação válida em «${label}».`;
+    if (validity.typeMismatch && field.type === "url") return `Introduz uma conexão válida em «${label}».`;
     if (validity.tooShort) return `O campo «${label}» deve ter pelo menos ${field.minLength} caracteres.`;
     if (validity.tooLong) return `O campo «${label}» excede o limite de ${field.maxLength} caracteres.`;
     if (validity.rangeUnderflow) return `O valor de «${label}» tem de ser, pelo menos, ${field.min}.`;
     if (validity.rangeOverflow) return `O valor de «${label}» não pode ultrapassar ${field.max}.`;
-    if (validity.stepMismatch) return `Revê o valor introduzido em «${label}».`;
-    if (validity.patternMismatch) return `Revê o formato do campo «${label}».`;
-    return `Revê o campo «${label}».`;
+    if (validity.stepMismatch) return `Revise o valor introduzido em «${label}».`;
+    if (validity.patternMismatch) return `Revise o formato do campo «${label}».`;
+    return `Revise o campo «${label}».`;
   }
 
   document.addEventListener("submit", (event) => {
@@ -204,7 +204,7 @@
     message: String(message),
     value: String(value || ""),
     inputLabel: options.inputLabel || "Novo valor",
-    confirmText: options.confirmText || "Guardar",
+    confirmText: options.confirmText || "Salvar",
     cancelText: options.cancelText || "Cancelar"
   });
 })();

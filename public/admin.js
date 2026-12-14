@@ -56,7 +56,7 @@ async function showCurrentSession() {
   const { data, error } = await client.auth.getSession();
   if (error) throw error;
   if (!data.session) {
-    if (isPasswordRecovery) throw new Error("Este link de recuperação expirou. Pede um link novo.");
+    if (isPasswordRecovery) throw new Error("Este link de recuperação expirou. Peça um link novo.");
     return;
   }
 
@@ -69,9 +69,9 @@ async function showCurrentSession() {
     loginForm.hidden = true;
     googleLoginButton.closest(".admin-google-login").hidden = true;
     sessionActions.hidden = false;
-    setStatus("Sessão autorizada. Já podes abrir o painel DJ.", "success");
+    setStatus("Sessão autorizada. Já você pode abrir o painel DJ.", "success");
   } else {
-    setStatus("A conta atual não tem permissões de DJ. Entra com uma conta autorizada.", "error");
+    setStatus("A conta atual não tem permissões de DJ. Entre com uma conta autorizada.", "error");
   }
 }
 
@@ -87,7 +87,7 @@ function showPasswordRecovery() {
 async function saveNewPassword(event) {
   event.preventDefault();
   savePasswordButton.disabled = true;
-  setStatus("A guardar a nova palavra-passe…");
+  setStatus("Salvando a nova palavra-passe…");
 
   try {
     if (newPasswordInput.value !== confirmPasswordInput.value) {
@@ -105,7 +105,7 @@ async function saveNewPassword(event) {
     recoveryForm.hidden = true;
     loginForm.hidden = false;
     googleLoginButton.closest(".admin-google-login").hidden = false;
-    setStatus("Palavra-passe alterada. Agora entra com o utilizador DJ e a nova palavra-passe.", "success");
+    setStatus("Palavra-passe alterada. Agora entre com o usuário DJ e a nova palavra-passe.", "success");
     window.history.replaceState(null, "", window.location.pathname);
   } catch (error) {
     setStatus(`Não foi possível alterar a palavra-passe: ${error.message || String(error)}`, "error");
@@ -117,14 +117,14 @@ async function saveNewPassword(event) {
 async function signInAsDj(event) {
   event.preventDefault();
   loginButton.disabled = true;
-  setStatus("A validar os dados de acesso…");
+  setStatus("Validando os dados de acesso…");
 
   try {
     const { data: email, error: lookupError } = await client.rpc("dj_login_email", {
       p_username: usernameInput.value.trim()
     });
     if (lookupError) throw lookupError;
-    if (!email) throw new Error("Utilizador DJ não autorizado. Confirma o nome de utilizador registado.");
+    if (!email) throw new Error("Usuário DJ não autorizado. Confirme o nome de usuário registado.");
 
     const { data, error } = await client.auth.signInWithPassword({
       email,
@@ -142,7 +142,7 @@ async function signInAsDj(event) {
     passwordInput.value = "";
     loginForm.hidden = true;
     sessionActions.hidden = false;
-    setStatus("Sessão iniciada. A abrir o painel DJ…", "success");
+    setStatus("Sessão iniciada. Abrindo o painel DJ…", "success");
     window.location.assign("live.html#painel");
   } catch (error) {
     setStatus(`Não foi possível entrar: ${error.message || String(error)}`, "error");
@@ -185,7 +185,7 @@ loginForm.addEventListener("submit", (event) => {
   signInAsDj(event).catch((error) => setStatus(`Falha ao iniciar sessão: ${error.message || String(error)}`, "error"));
 });
 recoveryForm.addEventListener("submit", (event) => {
-  saveNewPassword(event).catch((error) => setStatus(`Falha ao guardar a palavra-passe: ${error.message || String(error)}`, "error"));
+  saveNewPassword(event).catch((error) => setStatus(`Falha ao salvar a palavra-passe: ${error.message || String(error)}`, "error"));
 });
 googleLoginButton.addEventListener("click", () => {
   signInWithGoogle().catch((error) => setStatus(`Falha ao iniciar sessão com Google: ${error.message || String(error)}`, "error"));

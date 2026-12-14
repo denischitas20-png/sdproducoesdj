@@ -83,7 +83,7 @@ if (contactForm) {
     const details = [
       `Nome: ${formData.get("name")}`,
       `E-mail: ${formData.get("email")}`,
-      phone ? `Telemóvel: ${phone}` : "",
+      phone ? `Celular: ${phone}` : "",
       "",
       `Detalhes do evento: ${formData.get("message")}`
     ].filter((line) => line !== "").join("\n");
@@ -99,7 +99,7 @@ if (contactForm) {
     if (!contactForm.checkValidity()) {
       const invalidField = [...contactForm.elements].find((field) => field.willValidate && !field.disabled && !field.checkValidity());
       if (invalidField) {
-        window.siteNotify(`Revê o campo «${invalidField.labels[0]?.textContent.trim() || invalidField.placeholder || "obrigatório"}».`, { type: "warning" });
+        window.siteNotify(`Revise o campo «${invalidField.labels[0]?.textContent.trim() || invalidField.placeholder || "obrigatório"}».`, { type: "warning" });
         invalidField.focus({ preventScroll: true });
       }
       return;
@@ -117,7 +117,7 @@ if (contactForm) {
 
     contactSubmitButton.disabled = true;
     contactFormNote.classList.remove("is-error", "is-success");
-    contactFormNote.textContent = "A enviar a tua mensagem…";
+    contactFormNote.textContent = "Enviando a sua mensagem…";
     try {
       const response = await fetch(`${config.supabaseUrl}/functions/v1/contact-email`, {
         method: "POST",
@@ -142,13 +142,13 @@ if (contactForm) {
         );
       }
       contactForm.reset();
-      contactFormNote.textContent = "Mensagem enviada! Obrigado por entrares em contacto.";
+      contactFormNote.textContent = "Mensagem enviada! Obrigado por entrares em contato.";
       contactFormNote.classList.add("is-success");
       window.siteNotify(contactFormNote.textContent, { type: "success" });
     } catch (error) {
       contactFormNote.textContent = error instanceof Error
         ? `O envio automático falhou: ${error.message}`
-        : "O envio automático falhou. Verifica a ligação e tenta novamente.";
+        : "O envio automático falhou. Verifica a conexão e tente novamente.";
       contactFormNote.classList.add("is-error");
       window.siteNotify(contactFormNote.textContent, { type: "error" });
       prepareEmailFallback(formData);
