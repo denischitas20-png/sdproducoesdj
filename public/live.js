@@ -1278,7 +1278,7 @@ async function toggleMicrophone() {
     throw getAudioPlaybackError(error);
   });
   const stream = await navigator.mediaDevices.getUserMedia({
-    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+    audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true },
     video: false
   });
   const track = stream.getAudioTracks()[0];
@@ -4232,7 +4232,7 @@ function applyMixer() {
   $("#volumeAValue").textContent = `${Math.round(Number(audioDecks.A.volume.value) * 100)}%`;
   $("#volumeBValue").textContent = `${Math.round(Number(audioDecks.B.volume.value) * 100)}%`;
   $("#masterVolumeValue").textContent = `${Math.round(master * 100)}%`;
-  const musicGain = microphoneDucked ? .28 : 1;
+  const musicGain = microphoneDucked ? .2 : 1;
   if (masterGainNode && audioContext) masterGainNode.gain.setTargetAtTime(master * musicGain, audioContext.currentTime, .12);
   if (deckAudioNodes.A && audioContext) deckAudioNodes.A.gain.setTargetAtTime(gainA, audioContext.currentTime, .025);
   else audioDecks.A.audio.volume = gainA * master;
