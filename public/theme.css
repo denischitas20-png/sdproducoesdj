@@ -54,3 +54,26 @@ input:focus,textarea:focus,select:focus{border-color:#ff7a1a!important;outline:n
 /* Caixa "DJ RADIO" e colunas removidas a pedido */
 .hero .visual{display:none!important;}
 .hero .hero-content{grid-column:1/-1!important;}
+
+/* ===== Mesa DJ com visual de controladora real (estilo Pioneer FLX4) ===== */
+.live-page .mixer-studio{background:linear-gradient(180deg,#2a2a2c 0%,#1b1b1d 55%,#141416 100%)!important;border:1px solid #3a3a3d!important;border-radius:26px!important;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 -2px 0 rgba(0,0,0,.6) inset,0 30px 60px rgba(0,0,0,.6),0 0 0 6px #0c0c0d,0 0 0 7px #2c2c2e!important;position:relative}
+.live-page .mixer-studio::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px);mix-blend-mode:screen}
+.live-page .deck,.live-page .mixer-center{background:transparent!important;border-color:#333336!important;box-shadow:none!important}
+.live-page .mixer-center{background:linear-gradient(180deg,#232325,#19191b)!important;border-left:1px solid #0d0d0e!important;border-right:1px solid #0d0d0e!important;box-shadow:1px 0 0 #333 inset,-1px 0 0 #333 inset!important}
+/* Jog wheel */
+.live-page .deck-platter{width:min(240px,100%)!important;aspect-ratio:1;border-radius:50%!important;border:0!important;
+ background:radial-gradient(circle at 50% 50%,#2b2b2e 0 17%,#0e0e0f 17.5% 19%,#3a3a3d 19.5% 21%,#161618 21.5% 62%,#0b0b0c 62.5% 64%),
+ repeating-conic-gradient(from 0deg,#2f2f32 0 2deg,#1d1d1f 2deg 4deg)!important;
+ box-shadow:0 0 0 10px #111112,0 0 0 12px #3b3b3e,0 0 0 13px #0a0a0a,0 18px 30px rgba(0,0,0,.7),inset 0 2px 6px rgba(255,255,255,.08),inset 0 -8px 20px rgba(0,0,0,.7)!important;position:relative}
+.live-page .deck-platter::after{content:"";position:absolute;inset:22%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#4a4a4e,#1c1c1e 70%);box-shadow:inset 0 1px 2px rgba(255,255,255,.15),0 2px 6px rgba(0,0,0,.6)}
+.live-page .deck-platter span{position:relative;z-index:1;width:14px!important;background:#ff7a1a!important;box-shadow:0 0 14px #ff7a1a,0 0 2px #fff!important}
+/* Pads de borracha laranja */
+.live-page .performance-pad{background:linear-gradient(180deg,#1f1f21,#121213)!important;border:1px solid #000!important;border-radius:6px!important;color:#d9d9d9!important;box-shadow:inset 0 0 0 2px rgba(255,122,26,.55),inset 0 1px 0 rgba(255,255,255,.08),0 3px 0 #050505!important;transition:transform .06s,box-shadow .1s}
+.live-page .performance-pad:active,.live-page .performance-pad.is-active{transform:translateY(2px);background:linear-gradient(180deg,#ff8a2e,#e0600a)!important;color:#111!important;box-shadow:0 0 18px rgba(255,122,26,.7),0 1px 0 #050505!important}
+/* Knobs metálicos */
+.live-page .eq-knob-face{background:radial-gradient(circle at 38% 30%,#6a6a6e,#2a2a2c 55%,#151516)!important;border:2px solid #0b0b0b!important;box-shadow:0 3px 6px rgba(0,0,0,.7),inset 0 1px 1px rgba(255,255,255,.25)!important}
+/* Botões tipo borracha */
+.live-page .deck .button,.live-page .mixer-center .button{background:linear-gradient(180deg,#2c2c2f,#1a1a1c)!important;border:1px solid #070707!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 0 #050505!important;color:#e6e6e6!important}
+.live-page .deck-play{background:radial-gradient(circle at 40% 35%,#3a3a3d,#151516)!important;border-radius:50%!important;box-shadow:0 0 0 2px #ff7a1a,0 4px 0 #050505!important;color:#ff7a1a!important}
+/* Faders */
+.live-page .mixer-studio input[type=range]{accent-color:#ff7a1a}
